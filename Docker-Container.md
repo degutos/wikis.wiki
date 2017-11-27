@@ -21,10 +21,46 @@ Confirm that the **Docker** has been installed:
 `root@ip-172-31-45-222:~# docker ps`
 
 
->CONTAINER ID        IMAGE               COMMAND                  CREATED             STATUS              PORTS               NAMES
-02015d69d727        nginx:latest        "nginx -g 'daemon of…"   About an hour ago   Up About an hour    80/tcp              webserver.4.wgg7425qdsrd6ybuhz3ei2j5d
-d43af81db55b        nginx:latest        "nginx -g 'daemon of…"   About an hour ago   Up About an hour    80/tcp              webserver.6.ny8i97pk6lc8bfoen7hlntelo
-eae57f909192        nginx:latest        "nginx -g 'daemon of…"   About an hour ago   Up About an hour    80/tcp              webserver.2.lxqeq65jjsw698ahekl0ycdyh>
+Docker init in the manager
+
+`docker swarm init`
+
+`docker swarm join-token manager`
+
+
+At this moment the docker will give us the command to be run in the second manager or many manager we have:
+
+    docker swarm join --token SWMTKN-1-14kbls90p7guyvek155xsy01d6mu49gdij85ovlz44konj33ix-5m1dbzcauogv1n51ys6s6btnu 172.31.45.222:2377
+
+
+
+List all nodes 
+
+`docker node ls` 
+
+List services 
+
+`docker service ls`
+
+Create service
+
+`docker service create --name webserver --replicas 2 -p 8080:80 nginx`  
+
+Checking logs 
+
+`docker service logs -f webserver` 
+
+To scale your container 
+
+`docker service scale webserver=10`
+
+
+
+
+
+
+
+
 
 
 
