@@ -103,6 +103,8 @@ To delete your service
 * To inspect container
 `docker inspect 02dbba6e9c86` or `docker inspect container1`
 
+### Memory and CPU Share
+
 * To inspect container memory limit
 `docker inspect 02dbba6e9c86 | grep -i mem 
 
@@ -118,14 +120,28 @@ To delete your service
 * To change cpu limit
 `docker update 02dbba6e9c86 --cpu-shares 1024 `
 
-To change cpu limit during container creation 
+* To change cpu limit during container creation 
 `docker run -ti --name container1 --cpu-shares 1024 centos`
 
     > To share cpu use between 03 containers: being 50% to container1 and 25% to container2 and 25% to container3
     > use cpu-shares 1024 for container1 and cpu-shares 512 for container1 and container2
 
 
+### Volumes and container data-only
+ 
+* To create a Volume
+`docker run -ti --name container1 -v /volume centos`
 
+* To check the Volume inside and outside of the container
+`df -h` => inside of the container
+`docker inspect -f {{.Mounts}} container2` => outside of the container - in the host server
+
+
+
+* To create a volume specifying `source` and `destination` 
+`docker run -ti -v /root/docker_vol:/volume --name container2 centos`
+
+docker inspect -f {{.Mounts}} container2
 
 
 
