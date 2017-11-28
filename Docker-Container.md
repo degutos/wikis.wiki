@@ -134,15 +134,15 @@ To delete your service
 
 * To check the Volume inside and outside of the container
 
-`df -h` => inside of the container
+    + `df -h` => inside of the container
 
-`docker inspect -f {{.Mounts}} container2` => outside of the container - in the host server
+    + `docker inspect -f {{.Mounts}} container2` => outside of the container - in the host server
 
 
 
 * To create a volume specifying `source` and `destination` 
 
-`docker run -ti -v /root/docker_vol:/volume --name container2 centos`
+    + `docker run -ti -v /root/docker_vol:/volume --name container2 centos`
 
 
 
