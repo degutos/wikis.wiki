@@ -1,4 +1,4 @@
-# Docker Container 
+# Docker Container and Swarm
 
 ## Pre-requisite
 
@@ -38,7 +38,7 @@ At this moment the docker will give us the command to be run in the second manag
 
 
 
-## Basic commands 
+## Basic docker swarm commands 
 
 List all nodes 
 
@@ -82,6 +82,47 @@ To delete your service
     docker service create --name portainer --publish 9000:9000 --constraint 'node.role == manager' --mount type=bind,src=//var/run/docker.sock,dst=/var/run/docker.sock portainer/portainer -H unix:///var/run/docker.sock
 
 
+
+## Basic Docker commands
+
+* To list all images
+`docker images`
+
+* Create new container 
+`docker run -ti --name container1 centos` 
+
+* Check container running
+`docker ps`
+
+* To check All container already ran
+`docker ps -a`
+
+* To leave the container and leave it running 
+`Control + p + q` 
+
+* To inspect container
+`docker inspect 02dbba6e9c86` or `docker inspect container1`
+
+* To inspect container memory limit
+`docker inspect 02dbba6e9c86 | grep -i mem 
+
+* To change memory limit
+`docker update 02dbba6e9c86 --memory 512m `
+
+* To change memory limit during container creation 
+`docker run -ti --name container1 --memory 512m centos`
+
+* To inspect container cpu limit
+`docker inspect 02dbba6e9c86 | grep -i cpu`
+
+* To change cpu limit
+`docker update 02dbba6e9c86 --cpu-shares 1024 `
+
+To change cpu limit during container creation 
+`docker run -ti --name container1 --cpu-shares 1024 centos`
+
+    > To share cpu use between 03 containers: being 50% to container1 and 25% to container2 and 25% to container3
+    > use cpu-shares 1024 for container1 and cpu-shares 512 for container1 and container2
 
 
 
