@@ -145,6 +145,45 @@ To delete your service
     + `docker run -ti -v /root/docker_vol:/volume --name container2 centos`
 
 
+#### Sharing volumes between containers - POSTGRESQL
+
+* 1- Create a container without starting it with a volume attached 
+
+`docker create -v /data --name dbdata centos`
+
+* 2- Create and run a `POSTGRESQL` container with the same volume share
+
+`docker run -d -p 5432:5432 --name pgsql1 --volumes-from dbdados -e POSTGRESQL_USER=docker -e POSTGRESQL_PASS=docker -e POSTGRESQL_DB=docker kamui/postgresql` 
+
+`docker run -d -p 5433:5432 --name pgsql2 --volumes-from dbdados -e POSTGRESQL_USER=docker -e POSTGRESQL_PASS=docker -e POSTGRESQL_DB=docker kamui/postgresql`
+
+>     -d => run as a demon 
+>     -p => export a port. Redirect the 5432 host port to 5432 container port
+>     -e => export system variable
+>     --volumes-from => import volume from specific container
+
+
+## Dockerfile
+
+> Dockerfile is used when you wish to create a new container and build it with special characteristics 
+
+Create a Dir and a new file called `Dockerfile`
+
+`$ vim Dockerfile`
+
+    FROM debian # What image you wish use as base image
+    MAINTAINER Andre degutos.btu@gmail.com # Who creates this Dockerfile
+    RUN apt-get update && apt-get install apache2 && apt-get clean # What you wish to do in the container
+    ADD my_host_file.txt /directory # Add a file from the host to /directory into the container
+    CMD ["sh", "-c", "echo", "$HOME"] # Export variables to ENTRYPOINT e.g. /bin/bash or /usr/bin/apache2ctl
+    LABEL Description="This is a label description to write something"
+    COPY my_host_file.txt /directory
+    ENTRYPOINT ["/usr/bin/apache2ctl", "-D", "FOREGROUND"] # What you wish run when container is up
+    ENV meu_nome="Andre Gonzaga" # To pass system variable
+    EXPOSE 80 # What port to expose 
+    USER deguto # what user you wish to create in the container
+    WORKDIR /deguto # Default directory when you login in the system
+    VOLUME /volume # The default volume you wish to mount 
 
 
 
