@@ -8,7 +8,7 @@ Lets consider
 - server1 - **manager**
 - server2
 - server3
-
+- server4
 
   
 ## How to Install Docker Container
