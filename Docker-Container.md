@@ -8,7 +8,6 @@ Lets consider
 - server1 - **manager**
 - server2
 - server3
-- server4
 
   
 ## How to Install Docker Container
@@ -220,7 +219,8 @@ Create a Dir and a new file called `Dockerfile`
 
 `vim Dockerfile`
 
-```FROM debian
+```
+FROM debian
 RUN apt-get update  && apt-get install -y apache2  && apt-get clean
 
 ENV APACHE_LOCK_DIR="/var/lock"
@@ -263,6 +263,37 @@ EXPOSE 80 443 .
 
 + Downloading new image from docker hub `docker pull degutos/webserver:1.0`
 
+
+#### Installing repository local instead using Docker Hub
+
+`docker run -d -p 5000:5000 --name registry --restart=always registry:2`
+
+```
+root@master:~/dockerfile3# docker ps
+CONTAINER ID        IMAGE                   COMMAND                  CREATED             STATUS              PORTS                         NAMES
+54f82a18f1d3        registry:2              "/entrypoint.sh /etc…"   5 seconds ago       Up 4 seconds        0.0.0.0:5000->5000/tcp        registry
+```
+
+- Renaming image's tag to the new registry localhost 
+
+```root@master:~/dockerfile3# docker tag 95c495d28441 localhost:5000/webserver:1.0 ```
+
+- Uploading new image to the registry container
+
+```
+root@master:~/dockerfile3# docker push localhost:5000/webserver:1.0
+The push refers to repository [localhost:5000/webserver]
+31fd055c3f93: Pushed
+a75caa09eb1f: Pushed
+1.0: digest: sha256:a501f82b43a3a98ff05274dcd33200948fcf2be2187de05b6424acabbf8a011b size: 741
+```
+
+- To check all images stored in the registry
+
+```
+root@master:~/dockerfile3# curl localhost:5000/v2/_catalog
+{"repositories":["webserver"]}
+```
 
 
 
