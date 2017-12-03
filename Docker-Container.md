@@ -295,5 +295,26 @@ root@master:~/dockerfile3# curl localhost:5000/v2/_catalog
 {"repositories":["webserver"]}
 ```
 
+### Network Docker Commands
+
+```
+root@master:~# docker run -ti --name gonzaga --dns 8.8.8.8 --hostname gonzaga --link container1 centos
+[root@gonzaga /]# cat /etc/resolv.conf
+nameserver 8.8.8.8
+[root@gonzaga /]# ping container1
+PING container1 (172.17.0.2) 56(84) bytes of data.
+64 bytes from container1 (172.17.0.2): icmp_seq=1 ttl=64 time=0.135 ms
+64 bytes from container1 (172.17.0.2): icmp_seq=2 ttl=64 time=0.121 ms
+^C
+--- container1 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 999ms
+rtt min/avg/max/mdev = 0.121/0.128/0.135/0.007 ms
+[root@gonzaga /]# cat /etc/hosts
+127.0.0.1	localhost
+172.17.0.2	container1 ce71e3f8ad9f
+172.17.0.6	gonzaga
+```
+
+
 
 
