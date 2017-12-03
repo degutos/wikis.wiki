@@ -185,6 +185,37 @@ Create a Dir and a new file called `Dockerfile`
     WORKDIR /deguto # Default directory when you login in the system
     VOLUME /volume # The default volume you wish to mount 
 
+### Creating a new Dockerfile
+
+`vim Dockerfile`
+
+    FROM centos
+
+    MAINTAINER Andre Gonzaga degutos.btu@gmail.com
+
+    ADD Dockerfile /root/
+
+    LABEL Description="echo_motion"
+
+    ENTRYPOINT [ "echo", "$HOME", "Eu_estou_testando" ]
+
+    CMD ["-c"]
+
+
+`docker build -t myimage:1.0 .`
+
+> This command will build our new image called myimage version 1.0
+> Important the keep the dot "." as a last parameter which is the path to `Dockfile` 
+
+- Create and run the new container called `contandre` 
+`docker run -ti --name contandre myimage:1.0`
+
+
+    + To check all container including stoped ones `docker ps -a`
+    + To delete container stoped `docker rm contandre`
+    + to delete image `docker image rm myimage:1.0`
+
+
 
 
     
