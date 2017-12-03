@@ -216,8 +216,53 @@ Create a Dir and a new file called `Dockerfile`
     + to delete image `docker image rm myimage:1.0`
 
 
+### Creating an apache2 image
+
+`vim Dockerfile`
+
+```FROM debian
+RUN apt-get update  && apt-get install -y apache2  && apt-get clean
+
+ENV APACHE_LOCK_DIR="/var/lock"
+ENV APACHE_PID_FILE="/var/run/apache2.pid"
+ENV APACHE_RUN_USER="www-data"
+ENV APACHE_RUN_GROUP="www-data"
+ENV APACHE_LOG_DIR="/var/log/apache2"
+
+
+LABEL Description="webserver"
+
+ENTRYPOINT ["/usr/sbin/apache2ctl", "-D", "FOREGROUND"]
+
+VOLUME ["/var/www", "/var/log/apache2", "/etc/apache2"]
+
+EXPOSE 80 443 .  
+```
+
 
 
     
+
++ Build your new image `docker build -t webserver:1.0 . `
+
++ Create and run your new container `docker run -d -p 80:80 --name contandre webserver:1.0`
+
++ Check process running in the container `docker exec contandre ps -ef `
+
+#### Uploading image to Docker Hub
+
+>`We need a Docker Hub account for this`
+
++ Authenticate in docker hub with the command `docker login`
+
++ Change our images's name to matches docker hub pattern `docker tag container_id degutos/webserver:1.0`
+
++ Uploading image `docker push degutos/webserver:1.0`
+
++ Deleting local image `docker rmi -f webserver:1.0`
+
++ Downloading new image from docker hub `docker pull degutos/webserver:1.0`
+
+
 
 
