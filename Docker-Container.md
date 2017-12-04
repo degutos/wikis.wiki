@@ -316,5 +316,71 @@ rtt min/avg/max/mdev = 0.121/0.128/0.135/0.007 ms
 ```
 
 
+### Docker Machine
+
+> Docker Machine is a tool that lets you install Docker Engine on virtual hosts, and manage the hosts with docker-machine commands. You can use Machine to create Docker hosts on your local Mac or Windows box, on your company network, in your data center, or on cloud providers like Azure, AWS, or Digital Ocean.
+
+#### How to install Docker-machine in Linux Box
+
+```
+wget https://github.com/docker/machine/releases/download/v0.12.2/docker-machine-`uname -s`-`uname -m
+mv docker-machine-* /usr/local/bin
+cd /usr/local/bin
+chmod +x docker-machine-*
+ln -s docker-machine-Linux-x86_64 docker-machine
+docker-machine --version
+```
+
+
+#### How to install Docker-machine in Windows or Mac Box
+
+- Install [Docker Toolbox](https://docs.docker.com/toolbox/overview/)
+
+#### Create your vm on virtualbox and connect your virtual-machine to it - VBox required on your physical PC 
+
+`docker-machine create --driver virtualbox virtualbox `
+
+- Check all variables set 
+
+`docker-machine env virtualbox`
+
+- Set variable to connect to virtualbox host
+
+`eval $(docker-machine env virtualbox)`
+
+- Check all connections between the physical host and the host vm (VBox)
+
+`docker-machine ls`
+
+- Check all container running
+
+`docker ps`
+
+- Start a new container in the host vm (VBox)
+
+`docker run -ti debian`
+
+- To check host ip
+
+```
+Andres-MacBook-Pro:~ andregonzaga$ docker-machine ip virtualbox
+192.168.99.102
+```
+- To connect through ssh into the host vm 
+`Andres-MacBook-Pro:~ andregonzaga$ docker-machine ssh virtualbox`
+
+- To know info about the host
+`docker-machine inspect virtualbox`
+
+- To stop your host
+`docker-machine stop virtualbox`
+
+- To start your host
+`docker-machine start virtualbox`
+
+
+
+
+
 
 
