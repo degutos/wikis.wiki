@@ -12,7 +12,7 @@
 
 ### Enabling Repository
 
-   yum-config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo
+    yum-config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo
 
 ### Installing Docker CE
 
