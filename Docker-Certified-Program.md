@@ -35,9 +35,12 @@
 `usermod -aG docker user`
 
 - Connect again to the new user and test docker
+ 
 
-     [user@andregonzaga1 ~]$ docker images
-     REPOSITORY          TAG                 IMAGE ID            CREATED             SIZE
+    [user@andregonzaga1 ~]$ docker images
+    REPOSITORY          TAG                 IMAGE ID            CREATED             SIZE
+
+
 
 
 
