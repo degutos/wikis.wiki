@@ -58,6 +58,9 @@
 `apt-get install docker-ce`
 
 
+### Add user to docker group
+`usermod -aG docker user`
+
 
 
 
