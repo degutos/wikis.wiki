@@ -106,19 +106,39 @@
 
 
       [root@andregonzaga1 devicemapper]# docker image pull httpd
-> Using default tag: latest
-> latest: Pulling from library/httpd
-> f49cf87b52c1: Pull complete 
-> 02ca099fb6cd: Pull complete 
-> de7acb18da57: Pull complete 
-> 770c8edb393d: Pull complete 
-> 0e252730aeae: Pull complete 
-> 6e6ca341873f: Pull complete 
-> 2daffd0a6144: Pull complete 
-> Digest: sha256:b5f21641a9d7bbb59dc94fb6a663c43fbf3f56270ce7c7d51801ac74d2e70046
-> Status: Downloaded newer image for httpd:latest
+
 
      [root@andregonzaga1 devicemapper]# docker images
      REPOSITORY          TAG                 IMAGE ID            CREATED             SIZE
      httpd               latest              7239615c0645        6 weeks ago         177MB
      [root@andregonzaga1 devicemapper]# docker container run -d --name webtest httpd
+
+     [root@andregonzaga1 devicemapper]# docker ps
+     CONTAINER ID        IMAGE               COMMAND              CREATED             STATUS              PORTS               
+     NAMES
+     d44dcfa80162        httpd               "httpd-foreground"   7 minutes ago       Up 7 minutes        80/tcp              
+     webtest
+     
+
+       root@andregonzaga1 devicemapper]# docker inspect webtest | grep -i ipaddr
+            "SecondaryIPAddresses": null,
+            "IPAddress": "172.17.0.2",
+                    "IPAddress": "172.17.0.2",
+
+
+      elinks http://172.17.0.2
+
+
+      [root@andregonzaga1 devicemapper]# docker logs webtest
+      AH00558: httpd: Could not reliably determine the server's fully qualified domain name, using 172.17.0.2. Set 
+      the 'ServerName' directive globa
+      lly to suppress this message
+      AH00558: httpd: Could not reliably determine the server's fully qualified domain name, using 172.17.0.2. Set 
+      the 'ServerName' directive globa
+      lly to suppress this message
+      [Tue Jan 23 14:38:56.539750 2018] [mpm_event:notice] [pid 1:tid 140291102427008] AH00489: Apache/2.4.29 
+      (Unix) configured -- resuming normal 
+      operations
+      [Tue Jan 23 14:38:56.544919 2018] [core:notice] [pid 1:tid 140291102427008] AH00094: Command line: 'httpd -D 
+      FOREGROUND'
+      172.17.0.1 - - [23/Jan/2018:14:41:11 +0000] "GET / HTTP/1.1" 200 45
