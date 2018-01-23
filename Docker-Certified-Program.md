@@ -89,7 +89,7 @@
 
 *** When changing the storage driver all current images will not be available anymore to use
 
-*** Docker images are storied in 
+*** Docker images are stored in 
   
      [root@andregonzaga1 docker]# cd /var/lib/docker/
 
