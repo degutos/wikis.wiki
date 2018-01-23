@@ -71,5 +71,19 @@
          Use `--storage-opt dm.thinpooldev` to specify a custom block storage device.
       Storage Driver: devicemapper
 
+* `devicemapper` is the default and supported driver to use
+
+### To change the `storage driver` 
+
+     [root@andregonzaga1 devicemapper]# cd /etc/docker
+     [root@andregonzaga1 docker]# ls
+     key.json
+
+     [root@andregonzaga1 docker]# vim daemon.json
+
+     {
+        "storage-driver":"devicemapper"
+     }
+
 
 
