@@ -62,7 +62,14 @@
 `usermod -aG docker user`
 
 
+# Docker Storage driver
 
+### Check current driver
+
+     [root@andregonzaga1 devicemapper]# docker info | grep Storage
+      WARNING: devicemapper: usage of loopback devices is strongly discouraged for production use.
+         Use `--storage-opt dm.thinpooldev` to specify a custom block storage device.
+      Storage Driver: devicemapper
 
 
 
