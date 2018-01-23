@@ -94,5 +94,31 @@
      [root@andregonzaga1 docker]# cd /var/lib/docker/
 
 
+# Configuring Logging Drivers (Syslog, JSON-File, etc.)
+
+      [root@andregonzaga1 devicemapper]# docker info | grep -i logging
+      WARNING: devicemapper: usage of loopback devices is strongly discouraged for production use.
+         Use `--storage-opt dm.thinpooldev` to specify a custom block storage device.
+      Logging Driver: json-file
+
+      [root@andregonzaga1 devicemapper]# docker images
+      REPOSITORY          TAG                 IMAGE ID            CREATED             SIZE
 
 
+      [root@andregonzaga1 devicemapper]# docker image pull httpd
+> Using default tag: latest
+> latest: Pulling from library/httpd
+> f49cf87b52c1: Pull complete 
+> 02ca099fb6cd: Pull complete 
+> de7acb18da57: Pull complete 
+> 770c8edb393d: Pull complete 
+> 0e252730aeae: Pull complete 
+> 6e6ca341873f: Pull complete 
+> 2daffd0a6144: Pull complete 
+> Digest: sha256:b5f21641a9d7bbb59dc94fb6a663c43fbf3f56270ce7c7d51801ac74d2e70046
+> Status: Downloaded newer image for httpd:latest
+
+     [root@andregonzaga1 devicemapper]# docker images
+     REPOSITORY          TAG                 IMAGE ID            CREATED             SIZE
+     httpd               latest              7239615c0645        6 weeks ago         177MB
+     [root@andregonzaga1 devicemapper]# docker container run -d --name webtest httpd
