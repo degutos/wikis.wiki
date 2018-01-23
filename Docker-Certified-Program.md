@@ -91,20 +91,8 @@
 
 *** Docker images are storied in 
   
-     > [root@andregonzaga1 docker]# cd /var/lib/docker/
->      [root@andregonzaga1 docker]# ll
->      total 0
-> drwx------. 2 root root 23 Jan 19 20:44 builder
-> drwx--x--x. 3 root root 19 Jan 19 20:44 containerd
-> drwx------. 2 root root  6 Jan 19 20:44 containers
-> drwx------. 4 root root 40 Jan 19 20:44 devicemapper
-> drwx------. 3 root root 25 Jan 19 20:44 image
-> drwxr-x---. 3 root root 18 Jan 19 20:44 network
-> drwx------. 4 root root 30 Jan 19 20:44 plugins
-> drwx------. 2 root root  6 Jan 23 13:13 runtimes
-> drwx------. 2 root root  6 Jan 19 20:44 swarm
-> drwx------. 2 root root  6 Jan 23 13:13 tmp
-> drwx------. 2 root root  6 Jan 19 20:44 trust
-> drwx------. 2 root root 24 Jan 19 20:44 volumes
+     [root@andregonzaga1 docker]# cd /var/lib/docker/
+
+
 
 
