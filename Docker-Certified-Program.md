@@ -143,4 +143,65 @@
       FOREGROUND'
       172.17.0.1 - - [23/Jan/2018:14:41:11 +0000] "GET / HTTP/1.1" 200 45
 
+### Enabling host machine to receive Logs from the container
+
+`[root@andregonzaga1 devicemapper]# vi /etc/rsyslog.conf`
+
+Remove the comment for the 2 lines below:
+ 
+     # Provides UDP syslog reception
+     $ModLoad imudp
+     $UDPServerRun 514
+
+`[root@andregonzaga1 devicemapper]# systemctl restart rsyslog`
+
+       [root@andregonzaga1 docker]# vi daemon.json
+       {
+		"log-driver":"syslog",
+		"log-opts":{
+		        "syslog-address": "udp://172.31.104.123:514"
+		        }
+	}
+
+Checking if the logging driver has changed
+
+	root@andregonzaga1 docker]# systemctl restart docker
+	[root@andregonzaga1 docker]# docker info | grep -i logging
+	WARNING: devicemapper: usage of loopback devices is strongly discouraged for production use.
+		 Use `--storage-opt dm.thinpooldev` to specify a custom block storage device.
+	Logging Driver: syslog
+
+
+Starting new container 
+
+
+	[root@andregonzaga1 docker]# docker container run -d --name testweb -p 80:80 httpd
+	dd414199789ddb96135419f3d5b282adfe71aafab6d8b2974214430cc29e43b2
+	[root@andregonzaga1 docker]# docker ps
+	CONTAINER ID        IMAGE               COMMAND              CREATED             STATUS              PO
+	RTS                NAMES
+	dd414199789d        httpd               "httpd-foreground"   4 seconds ago       Up 2 seconds        0.
+	0.0.0:80->80/tcp   testweb
+
+Access the container through the port 80
+`[root@andregonzaga1 docker]# elinks http://172.31.104.123`
+
+Check you log and will see the previously access 
+
+`[root@andregonzaga1 docker]# tail -f /var/log/messages`
+
+	Feb 26 18:31:56 andregonzaga1.mylabserver.com dd414199789d[2874]: AH00558: httpd: Could not reliably de
+	termine the server's fully qualified domain name, using 172.17.0.2. Set the 'ServerName' directive glob
+	ally to suppress this message
+	Feb 26 18:31:56 andregonzaga1.mylabserver.com dd414199789d[2874]: [Mon Feb 26 18:31:56.373517 2018] [mp
+	m_event:notice] [pid 1:tid 139673470834560] AH00489: Apache/2.4.29 (Unix) configured -- resuming normal
+	 operations
+	Feb 26 18:31:56 andregonzaga1.mylabserver.com dd414199789d[2874]: [Mon Feb 26 18:31:56.378905 2018] [co
+	re:notice] [pid 1:tid 139673470834560] AH00094: Command line: 'httpd -D FOREGROUND'
+	Feb 26 18:31:58 andregonzaga1 avahi-daemon[646]: Registering new address record for fe80::3ccb:33ff:fed
+	d:73f0 on veth404ef90.*.
+	Feb 26 18:33:14 andregonzaga1 amazon-ssm-agent: 2018-02-26 18:33:14 INFO [instanceID=i-05dfad75c7e35399
+	6] [HealthCheck] HealthCheck reporting agent health.
+	Feb 26 18:35:28 andregonzaga1.mylabserver.com dd414199789d[2874]: 172.31.104.123 - - [26/Feb/2018:18:35
+	:28 +0000] "GET / HTTP/1.1" 200 45
 
