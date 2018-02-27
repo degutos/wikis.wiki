@@ -16,7 +16,7 @@
 
 * DEVOPS = High Performance
 * DEVOPS can provide more than 10 deployments a day
-
+* DEVOPS is a collaboration between development and Operations
 
 
 
