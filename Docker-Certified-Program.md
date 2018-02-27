@@ -205,3 +205,13 @@ Check you log and will see the previously access
 	Feb 26 18:35:28 andregonzaga1.mylabserver.com dd414199789d[2874]: 172.31.104.123 - - [26/Feb/2018:18:35
 	:28 +0000] "GET / HTTP/1.1" 200 45
 
+
+How to change your driver manually for specific container
+
+     user@andregonzaga1 ~]$ docker container run -d  --name testjson --log-driver json-file httpd
+     3c1c03654860b06379a5cfe473cf38688e9e718681cd81ca8217680e655deabe
+
+
+
+
+
