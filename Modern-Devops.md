@@ -35,8 +35,22 @@
    * Introduce faults to increase resilience 
    * Repetition master your actions 
 * Principle of Kaizen - getting better and improving 
-
-
-
+* CAMS
+   *  Culture - more important than tools
+      * Each company has his own culture, we can't simply copy some company culture to ours
+   * Automation
+      * Go faster 
+      * Increase quality, people make mistake
+      * Less Expensive for reproducing it many times
+      * Scale easily
+      * Examples: Infra as Code, Continuous Delivery pipeline, Orchestration engine
+   * Measurement
+      * We can't get better if we don't measure
+      * We cant' fix if we don't have any measurement 
+   * Sharing
+      * Visibility of all your stuffs. Share your information about what you did and get feedback
+      * Transparency is about why you did something, make it clear.
+      * knowledge transfer. 
+      * Examples: Daily standup, retrospectives, documentation, talks/chats, 
 
 
