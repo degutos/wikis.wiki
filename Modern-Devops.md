@@ -18,6 +18,25 @@
 * DEVOPS = High Performance
 * DEVOPS can provide more than 10 deployments a day
 * DEVOPS is a collaboration between development and Operations
+* First way System Thinking
+  +  Optimizing flow through the factory - Speedy is the key
+  * CD Continuous Delivery delivers software faster and with quality with automatic test
+  * No passing bugs to next steps. Fix it
+  * Handout could be an issue, the different team might delay the process of delivering 
+  * Don't optimize technology for cost, instead optimize for speed
+* Second way Feedback Loops
+   * Feedback is the key, nobody is perfect and we need feedback
+   * Measure the work through the system
+   * Page load times 
+   * Get feedback from customer about delivered software
+* Third way culture of Experimentation
+   * Experiment software, code, hardware, infrastructure continuously
+   * Encourage experiment in our team
+   * Introduce faults to increase resilience 
+   * Repetition master your actions 
+* Principle of Kaizen - getting better and improving 
+
+
 
 
 
