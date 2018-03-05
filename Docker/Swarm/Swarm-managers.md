@@ -84,3 +84,153 @@ Example:
 	  Task History Retention Limit: 5
 	 Raft:
 
+# How to create a container on a Swarm
+
+### First thing we need an image 
+
+`[user@andregonzaga1 ~]$ docker pull httpd`
+
+	[user@andregonzaga1 ~]$ docker images
+	REPOSITORY          TAG                 IMAGE ID            CREATED             SIZE
+	httpd               latest              01154c38b473        2 weeks ago         177MB
+
+### Lets create a service 
+
+- A service is created in the swarm. We need specify how many replicas we need
+
+`user@andregonzaga1 ~]$ docker service create --name bkweb -p 80:80 --replicas 2 httpd
+ovhe29w60kma5h2hbrkupbne6`
+
+
+### How to check the service
+
+	user@andregonzaga1 ~]$ docker service ls
+	ID                  NAME                MODE                REPLICAS            IMAGE               POR
+	TS
+	ovhe29w60kma        bkweb               replicated          2/2                 httpd:latest        *:8
+	0->80/tcp
+
+### How to check all containers running in a service (swarm)
+
+	[user@andregonzaga1 ~]$ docker service ps bkweb
+	ID                  NAME                IMAGE               NODE                            DESIRED STA
+	TE       CURRENT STATE                ERROR               PORTS
+	l4e9h91d977b        bkweb.1             httpd:latest        andregonzaga1.mylabserver.com   Running    
+		 Running 2 minutes ago                            
+	6718lgeaniy5        bkweb.2             httpd:latest        andregonzaga3.mylabserver.com   Running    
+		 Running about a minute ago     
+
+
+
+# How to backup and restore a Swarm
+
+- Consider we have a scenario with
+   - 01 Manager
+   - 02 Workers
+
+	[user@andregonzaga1 ~]$ docker node ls
+	ID                            HOSTNAME                        STATUS              AVAILABILITY        M
+	ANAGER STATUS
+	dhgb66sw4srgu4pkknmnzd3sd *   andregonzaga1.mylabserver.com   Ready               Active              L
+	eader
+	gb0oc9vpmhhly1z22j9yd349t     andregonzaga2.mylabserver.com   Ready               Active              
+	ddj437rp9clrkz77gbfyaw60y     andregonzaga3.mylabserver.com   Ready               Active      
+
+- Our container runs on node andregonzaga1 and andregonzaga3
+	
+        [user@andregonzaga1 ~]$ docker service ps bkweb
+	ID                  NAME                IMAGE               NODE                            DESIRED STA
+	TE       CURRENT STATE                ERROR               PORTS
+	l4e9h91d977b        bkweb.1             httpd:latest        andregonzaga1.mylabserver.com   Running    
+		 Running 2 minutes ago                            
+	6718lgeaniy5        bkweb.2             httpd:latest        andregonzaga3.mylabserver.com   Running    
+		 Running about a minute ago     
+
+## Backup on Manager Node
+
+### Stop Docker 
+`[root@andregonzaga1 ~]# systemctl stop docker`
+
+
+### Copying /var/lib/docker/swarm to /root/swarm
+
+	[root@andregonzaga1 ~]# cd /var/lib/docker/
+	[root@andregonzaga1 docker]# ls
+	builder     containers    image    plugins   swarm  trust
+	containerd  devicemapper  network  runtimes  tmp    volumes
+
+	[root@andregonzaga1 docker]# cd swarm/
+	[root@andregonzaga1 swarm]# ll
+	total 8
+	drwxr-xr-x. 2 root root  72 Mar  1 18:21 certificates
+	-rw-------. 1 root root 153 Mar  5 13:39 docker-state.json
+	drwx------. 4 root root  53 Mar  1 18:21 raft
+	-rw-------. 1 root root  70 Mar  5 13:39 state.json
+	drwxr-xr-x. 2 root root  21 Mar  1 18:21 worker
+
+	[root@andregonzaga1 swarm]# mkdir /root/swarm
+	[root@andregonzaga1 swarm]# cd /root/swa
+	-bash: cd: /root/swa: No such file or directory
+	[root@andregonzaga1 swarm]# cd /root/swarm/
+	[root@andregonzaga1 swarm]# cp -rf /var/lib/docker/swarm/ .
+	[root@andregonzaga1 swarm]# ll
+	total 0
+	drwx------. 5 root root 90 Mar  5 14:44 swarm
+
+### Tar the swarm directory on /root/swarm
+
+	[root@andregonzaga1 swarm]# tar cvf swarm.tar swarm/
+	swarm/
+	swarm/certificates/
+	swarm/certificates/swarm-root-ca.crt
+	swarm/certificates/swarm-node.key
+	swarm/certificates/swarm-node.crt
+	swarm/docker-state.json
+	swarm/worker/
+	swarm/worker/tasks.db
+	swarm/raft/
+	swarm/raft/snap-v3-encrypted/
+	swarm/raft/wal-v3-encrypted/
+	swarm/raft/wal-v3-encrypted/0000000000000000-0000000000000000.wal
+	swarm/state.json
+
+
+### Move your Backup to a Fresh new machine
+
+`[root@andregonzaga1 swarm]# scp swarm.tar user@172.31.97.78:`
+
+
+### Connect to a new fresh machine and unpack your backup
+
+`[root@andregonzaga4 docker]# cp /home/user/swarm.tar /var/lib/docker/`
+
+`[root@andregonzaga4 docker]# tar xvf swarm.tar `
+
+`[root@andregonzaga4 docker]# systemctl restart docker`
+
+### Initialize docker swarm on a new Fresh machine
+
+`[root@andregonzaga4 docker]# docker swarm init --force-new-cluster`
+
+- Docker will run the Swarm and service with 02 replicas in the new Fresh machine
+
+	[root@andregonzaga4 docker]# docker service ls
+	ID                  NAME                MODE                REPLICAS            IMAGE               POR
+	TS
+	ovhe29w60kma        bkweb               replicated          0/2                 httpd:latest        *:8
+	0->80/tcp
+	[root@andregonzaga4 docker]# docker service ps bkweb
+	ID                  NAME                IMAGE               NODE                            DESIRED STA
+	TE       CURRENT STATE               ERROR                              PORTS
+	obf6bwbibybn        bkweb.1             httpd:latest        andregonzaga4.mylabserver.com   Running    
+		 Running 12 seconds ago                                         
+	ekd158blngus         \_ bkweb.1         httpd:latest        andregonzaga4.mylabserver.com   Shutdown   
+		 Complete 18 seconds ago                                        
+	l4e9h91d977b         \_ bkweb.1         httpd:latest        andregonzaga4.mylabserver.com   Shutdown   
+		 Failed about a minute ago   "No such container: bkweb.1.l4…"   
+	xa9tw9u9rqgb        bkweb.2             httpd:latest        andregonzaga4.mylabserver.com   Running    
+		 Running 12 seconds ago                                         
+	ob4wepdk2owc         \_ bkweb.2         httpd:latest        andregonzaga4.mylabserver.com   Shutdown   
+		 Complete 18 seconds ago                                        
+	6718lgeaniy5         \_ bkweb.2         httpd:latest        andregonzaga3.mylabserver.com   Shutdown   
+		 Running about an hour ago     
