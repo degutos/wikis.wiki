@@ -214,23 +214,28 @@ ovhe29w60kma5h2hbrkupbne6`
 
 - Docker will run the Swarm and service with 02 replicas in the new Fresh machine
 
-	[root@andregonzaga4 docker]# docker service ls
-	ID                  NAME                MODE                REPLICAS            IMAGE               POR
-	TS
-	ovhe29w60kma        bkweb               replicated          0/2                 httpd:latest        *:8
-	0->80/tcp
-	[root@andregonzaga4 docker]# docker service ps bkweb
-	ID                  NAME                IMAGE               NODE                            DESIRED STA
-	TE       CURRENT STATE               ERROR                              PORTS
-	obf6bwbibybn        bkweb.1             httpd:latest        andregonzaga4.mylabserver.com   Running    
-		 Running 12 seconds ago                                         
-	ekd158blngus         \_ bkweb.1         httpd:latest        andregonzaga4.mylabserver.com   Shutdown   
-		 Complete 18 seconds ago                                        
-	l4e9h91d977b         \_ bkweb.1         httpd:latest        andregonzaga4.mylabserver.com   Shutdown   
-		 Failed about a minute ago   "No such container: bkweb.1.l4…"   
-	xa9tw9u9rqgb        bkweb.2             httpd:latest        andregonzaga4.mylabserver.com   Running    
-		 Running 12 seconds ago                                         
-	ob4wepdk2owc         \_ bkweb.2         httpd:latest        andregonzaga4.mylabserver.com   Shutdown   
-		 Complete 18 seconds ago                                        
-	6718lgeaniy5         \_ bkweb.2         httpd:latest        andregonzaga3.mylabserver.com   Shutdown   
-		 Running about an hour ago     
+
+		[root@andregonzaga4 docker]# docker service ls
+		ID                  NAME                MODE                REPLICAS            IMAGE               POR
+		TS
+		ovhe29w60kma        bkweb               replicated          0/2                 httpd:latest        *:8
+		0->80/tcp
+		[root@andregonzaga4 docker]# docker service ps bkweb
+		ID                  NAME                IMAGE               NODE                            DESIRED STA
+		TE       CURRENT STATE               ERROR                              PORTS
+		obf6bwbibybn        bkweb.1             httpd:latest        andregonzaga4.mylabserver.com   Running    
+			 Running 12 seconds ago                                         
+		ekd158blngus         \_ bkweb.1         httpd:latest        andregonzaga4.mylabserver.com   Shutdown   
+			 Complete 18 seconds ago                                        
+		l4e9h91d977b         \_ bkweb.1         httpd:latest        andregonzaga4.mylabserver.com   Shutdown   
+			 Failed about a minute ago   "No such container: bkweb.1.l4…"   
+		xa9tw9u9rqgb        bkweb.2             httpd:latest        andregonzaga4.mylabserver.com   Running    
+			 Running 12 seconds ago                                         
+		ob4wepdk2owc         \_ bkweb.2         httpd:latest        andregonzaga4.mylabserver.com   Shutdown   
+			 Complete 18 seconds ago                                        
+		6718lgeaniy5         \_ bkweb.2         httpd:latest        andregonzaga3.mylabserver.com   Shutdown   
+			 Running about an hour ago    
+
+
+
+
