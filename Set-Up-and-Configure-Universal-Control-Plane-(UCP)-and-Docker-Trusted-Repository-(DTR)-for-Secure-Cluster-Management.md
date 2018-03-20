@@ -27,7 +27,17 @@
 
 ## Set up DTR on Worker node
 
-```docker run -it --rm docker/dtr install --ucp-node andregonzaga2.mylabserver.com --ucp-username admin --ucp-url https://andregonzaga1.mylabserver.com --ucp-insecure-tls
+```docker run -it --rm docker/dtr install --ucp-node andregonzaga2.mylabserver.com --ucp-username admin --ucp-url https://andregonzaga1.mylabserver.com --ucp-insecure-tls```
 
 - Here we enter first with our local DTR address `andregonzaga2`  and then with the UCP server `andregonzaga1`
+
+## Set up our local host
+
+- In our localhost we need create an entrance in `/etc/hosts`. 
+    - Add Ip and node ucp.example.com
+    - Add IP and node dtr.example.com
+
+- Through our Web Browser access those two address. Accept certificate if prompted. 
+- We can register this service for 30 days free and get hid of message on application
+
 
