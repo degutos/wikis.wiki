@@ -212,7 +212,7 @@
 		<missing>           2 weeks ago         /bin/sh -c #(nop) ADD file:451b31a3892e00fcc…   194MB               
 
 
-- How to backup an image
+## How to backup an image
 
 		[user@andregonzaga1 ~]$ docker image save myrepo/mycentos:v2 > mycentos.custom.tar
 		[user@andregonzaga1 ~]$ ls
@@ -258,6 +258,35 @@
 > The `import` way does allow us to change the new name and tag of the image
 
 
+- Deleting images with prune
 
+`docker image prune`
+> this delete dangling images 
+
+`docker image prune -a` 
+> this delete all images with no container associated with them
+
+
+## Image Inspect
+
+      [user@andregonzaga1 ~]$ docker image inspect centos:6
+
+- Filtering by specific variable
+      [user@andregonzaga1 ~]$ docker image inspect centos:6 --format '{{.ContainerConfig.Hostname}}'
+
+		[user@andregonzaga1 ~]$ docker image inspect centos:6 --format '{{.ContainerConfig}}' 
+		{7a7bdf1faaa1   false false false map[] false false false [PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin] [/bin/sh -c #(n
+		op)  CMD ["/bin/bash"]] <nil> true sha256:5e740c7ccf3f86d2c9786eaa882264dfb1bdf36cabfc1c05939ca76a62c3a857 map[]  [] false  [] map[name:CentO
+		S Base Image vendor:CentOS build-date:20180302 license:GPLv2]  <nil> []}
+
+> Not much useful as we get only the result of variable and not the variable.
+
+To receive the variables and values as a JSON file:
+
+		[user@andregonzaga1 ~]$ docker image inspect centos:6 --format '{{json .ContainerConfig}}' 
+		{"Hostname":"7a7bdf1faaa1","Domainname":"","User":"","AttachStdin":false,"AttachStdout":false,"AttachStderr":false,"Tty":false,"OpenStdin":fa
+		lse,"StdinOnce":false,"Env":["PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin"],"Cmd":["/bin/sh","-c","#(nop) ","CMD [\"/bi
+		n/bash\"]"],"ArgsEscaped":true,"Image":"sha256:5e740c7ccf3f86d2c9786eaa882264dfb1bdf36cabfc1c05939ca76a62c3a857","Volumes":null,"WorkingDir":
+		"","Entrypoint":null,"OnBuild":null,"Labels":{"build-date":"20180302","license":"GPLv2","name":"CentOS Base Image","vendor":"CentOS"}}
 
 
