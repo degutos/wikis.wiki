@@ -16,12 +16,20 @@
 	   Status: Downloaded newer image for hello-world:latest
 
 
-- To confirm docker images
+- To confirm docker images. Two ways:
 
 		[user@andregonzaga2 ~]$ docker images
 		REPOSITORY          TAG                 IMAGE ID            CREATED             SIZE
 		hello-world         latest              f2a91732366c        4 months ago        1.85kB
+		
 
+                [user@andregonzaga1 ~]$ docker image ls
+		REPOSITORY          TAG                 IMAGE ID            CREATED             SIZE
+		localimport         centos6             fbe1d2f83c6c        6 minutes ago       203MB
+		centos              6                   26cb1244b171        2 weeks ago         194MB
+		myrepo/mycentos     v2                  26cb1244b171        2 weeks ago         194MB
+		hello-world         latest              f2a91732366c        4 months ago        1.85kB
+		hello-world         linux               f2a91732366c        4 months ago        1.85kB
 
 - To download all images with different TAG's
 
@@ -163,5 +171,93 @@
 		webdevops/php-apache-dev   PHP with Apache for Development (eg. with xd…   49                                      [OK]
 		bitnami/apache             Bitnami Apache Docker Image                     36                                      [OK]
 		lephare/apache             Apache container                                4                                       [OK]
+
+
+## Tag and Image
+
+- How to create a new image based on a original one
+
+		[user@andregonzaga1 ~]$ docker images
+		REPOSITORY          TAG                 IMAGE ID            CREATED             SIZE
+		centos              6                   26cb1244b171        2 weeks ago         194MB
+		hello-world         latest              f2a91732366c        4 months ago        1.85kB
+		hello-world         linux               f2a91732366c        4 months ago        1.85kB
+
+		[user@andregonzaga1 ~]$ docker tag centos:6 mycentos:v1
+		[user@andregonzaga1 ~]$ docker images
+		REPOSITORY          TAG                 IMAGE ID            CREATED             SIZE
+		mycentos            v1                  26cb1244b171        2 weeks ago         194MB
+		centos              6                   26cb1244b171        2 weeks ago         194MB
+		hello-world         latest              f2a91732366c        4 months ago        1.85kB
+
+- Deleting an image. 
+
+		[user@andregonzaga1 ~]$ docker rmi centos:6
+		Untagged: centos:6
+		Untagged: centos@sha256:075ebeae382de84b02572f7723a1f664a7c5f5fe05433a2bce575dd8c56c0268
+
+		[user@andregonzaga1 ~]$ docker rmi mycentos:v1
+		Untagged: mycentos:v1
+		Deleted: sha256:26cb1244b171480b705ab05afda5df29bd077a0703f8ba4431ea3042b6bdbb4d
+		Deleted: sha256:b8e1028c8444e0f21a6cb070a65e688d28dc3ddac66304166914114472009fdb
+
+>  We could also use `docker image rm centos:6`
+
+- How to get image history
+
+		[user@andregonzaga1 ~]$ docker image history myrepo/mycentos:v2
+		IMAGE               CREATED             CREATED BY                                      SIZE                COMMENT
+		26cb1244b171        2 weeks ago         /bin/sh -c #(nop)  CMD ["/bin/bash"]            0B                  
+		<missing>           2 weeks ago         /bin/sh -c #(nop)  LABEL name=CentOS Base Im…   0B                  
+		<missing>           2 weeks ago         /bin/sh -c #(nop) ADD file:451b31a3892e00fcc…   194MB               
+
+
+- How to backup an image
+
+		[user@andregonzaga1 ~]$ docker image save myrepo/mycentos:v2 > mycentos.custom.tar
+		[user@andregonzaga1 ~]$ ls
+		Desktop  mycentos.custom.tar  VNCHOWTO  xrdp-chansrv.log
+
+- Deleting an image locally
+
+		[user@andregonzaga1 ~]$ docker image rm myrepo/mycentos:v2
+		Untagged: myrepo/mycentos:v2
+		[user@andregonzaga1 ~]$ docker images
+		REPOSITORY          TAG                 IMAGE ID            CREATED             SIZE
+		centos              6                   26cb1244b171        2 weeks ago         194MB
+		hello-world         latest              f2a91732366c        4 months ago        1.85kB
+		hello-world         linux               f2a91732366c        4 months ago        1.85kB
+
+> I also could be `docker rmi myrepo/mycentos:v2`
+> It will untag because we have 2 images with the same content. It will delete only when the last one is deleted
+
+## Recovering a saved image. There are 02 ways of doing:
+
+		user@andregonzaga1 ~]$ docker import mycentos.custom.tar localimport:centos6
+		sha256:fbe1d2f83c6c5cde275aee531cfb8204b795c071c2c4eed1a84d7e36c9c39f2b
+		[user@andregonzaga1 ~]$ docker images
+		REPOSITORY          TAG                 IMAGE ID            CREATED             SIZE
+		localimport         centos6             fbe1d2f83c6c        50 seconds ago      203MB
+		centos              6                   26cb1244b171        2 weeks ago         194MB
+		hello-world         latest              f2a91732366c        4 months ago        1.85kB
+		hello-world         linux               f2a91732366c        4 months ago        1.85kB
+
+
+
+		[user@andregonzaga1 ~]$ docker load --input mycentos.custom.tar 
+		Loaded image: myrepo/mycentos:v2
+		[user@andregonzaga1 ~]$ docker images
+		REPOSITORY          TAG                 IMAGE ID            CREATED              SIZE
+		localimport         centos6             fbe1d2f83c6c        About a minute ago   203MB
+		centos              6                   26cb1244b171        2 weeks ago          194MB
+		myrepo/mycentos     v2                  26cb1244b171        2 weeks ago          194MB
+		hello-world         latest              f2a91732366c        4 months ago         1.85kB
+		hello-world         linux               f2a91732366c        4 months ago         1.85kB
+
+> The `load` way doesn't allow us change the name and tag of the image
+> The `import` way does allow us to change the new name and tag of the image
+
+
+
 
 
