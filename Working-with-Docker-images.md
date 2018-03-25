@@ -289,4 +289,9 @@ To receive the variables and values as a JSON file:
 		n/bash\"]"],"ArgsEscaped":true,"Image":"sha256:5e740c7ccf3f86d2c9786eaa882264dfb1bdf36cabfc1c05939ca76a62c3a857","Volumes":null,"WorkingDir":
 		"","Entrypoint":null,"OnBuild":null,"Labels":{"build-date":"20180302","license":"GPLv2","name":"CentOS Base Image","vendor":"CentOS"}}
 
+- To display which image is associated to the original one, which one is duplicated
+
+		[user@andregonzaga1 ~]$ docker image inspect centos:6 --format '{{.RepoTags}}'
+		[centos:6 myrepo/mycentos:v2]
+
 
