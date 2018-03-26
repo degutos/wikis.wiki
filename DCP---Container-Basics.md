@@ -75,3 +75,6 @@ d53af8402fad        httpd               "httpd-foreground"   3 seconds ago      
 ```
 [user@andregonzaga1 ~]$ docker exec -ti kind_jepsen  /bin/bash
 ```
+`OR`
+
+- To leave the container and leave it running `Control + p + q`
