@@ -112,6 +112,23 @@ Let's Test Markdown
      a. Test three with spaces
 2.    Test three with spaces
 
+## Verification/Validation Steps
+
+1. Reference the `Cloud Type` field, if it is **dedicated** then move to the escalation steps. Otherwise check the `Cloud Location` field on the console to identify the region impacted.
+
+* us-south - **Dallas**
+* ibm.env4     - **Dallas YS1 (Staging env)**
+
+2. Reference the `Summary` field to identify if there is a provisioning issue or a consumption issue.
+
+* If there is a provisioning issue the word **AppLaunche [Beta]** will be in the summary field. Continue to the next step.
+* If there is a consumption issue the word **AppLaunch** will be in the summary field. Move to **step #9**
+
+3. Check for any issue with the dependencies which might be causing the failure using the steps documented [here](https://github.ibm.com/bluemix-mobile-services/bms-ops-runbooks/wiki/1a5.-Dependency-Checks)
+
+* If a dependencies is causing the failure and is not resolved in 30 move to the **Escalation steps** to inform the tribe. If the dependency is fixed within 30 minutes then continue with the next step.
+
+4. Open the Estado url which matches the region which you identified in step 1.
 
    
 
