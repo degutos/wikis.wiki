@@ -212,6 +212,44 @@ How to change your driver manually for specific container
      3c1c03654860b06379a5cfe473cf38688e9e718681cd81ca8217680e655deabe
 
 
+# Setting UP Swarm (Configure Managers)
+
+Check which physical network interface address you want to use for the swarm [e.g. eth0 IP]
+
+E.g. 172.31.16.37
 
 
+```
+root@andregonzaga1 docker]# docker swarm init --advertise-addr 172.31.16.37
+Swarm initialized: current node (2krefp5w2qo8rmhc7qt13v9g5) is now a manager.
+To add a worker to this swarm, run the following command:
+    docker swarm join --token SWMTKN-1-458pkq7alzqz0l3of63w5xfrtnahut600jd3smwnlz487r4egm-9x5vklmhg3ua8
+vf94ubfmk9tp 172.31.16.37:2377
+To add a manager to this swarm, run 'docker swarm join-token manager' and follow the instructions.
+```
+
+PS: Take a note of the above command to add workers to our cluster
+
+### Redisplay our command to join as a worker
+In case you lose the above command run the following command to know know the same above command
+
+```
+[root@andregonzaga1 docker]# docker swarm join-token worker
+To add a worker to this swarm, run the following command:
+    docker swarm join --token SWMTKN-1-458pkq7alzqz0l3of63w5xfrtnahut600jd3smwnlz487r4egm-9x5vklmhg3ua8
+vf94ubfmk9tp 172.31.16.37:2377
+```
+
+### To display command to add new manager into the cluster
+
+PS: Run the above command in the first manager created
+
+```
+[root@andregonzaga1 docker]# docker swarm join-token manager
+To add a manager to this swarm, run the following command:
+    docker swarm join --token SWMTKN-1-458pkq7alzqz0l3of63w5xfrtnahut600jd3smwnlz487r4egm-7ohyus686msha
+leytbaq6b9fg 172.31.16.37:2377
+```
+
+- The above command provided will be ran into the new manager and then new manager will be the manager with the first manager 
 
