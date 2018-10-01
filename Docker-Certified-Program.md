@@ -253,3 +253,137 @@ leytbaq6b9fg 172.31.16.37:2377
 
 - The above command provided will be ran into the new manager and then new manager will be the manager with the first manager 
 
+
+
+### To get the command to add new worker to the cluster
+
+docker swarm join-token worker
+
+```
+[user@andregonzaga1 ~]$ docker swarm join-token worker
+To add a worker to this swarm, run the following command:
+    docker swarm join --token SWMTKN-1-458pkq7alzqz0l3of63w5xfrtnahut600jd3smwnlz487r4egm-9x5vklmhg3ua8
+vf94ubfmk9tp 172.31.16.37:2377
+```
+
+### To know the current status of your cluster, how many managers and workers
+
+```
+user@andregonzaga1 ~]$ docker node ls
+ID                            HOSTNAME                        STATUS              AVAILABILITY        M
+ANAGER STATUS      ENGINE VERSION
+2krefp5w2qo8rmhc7qt13v9g5 *   andregonzaga1.mylabserver.com   Ready               Active              L
+eader              18.06.1-ce
+```
+
+### To know more info about the cluster
+
+
+```
+[user@andregonzaga1 ~]$ docker system info 
+```
+
+- The output will have in the middle something like
+
+```
+Swarm: active
+ NodeID: 2krefp5w2qo8rmhc7qt13v9g5
+ Is Manager: true
+ ClusterID: 5wcekrqdi8uks7nhlc34w2wm4
+ Managers: 1
+ Nodes: 1
+ ```
+ 
+ 
+### To add new worker to the cluster
+
+
+```
+[root@andregonzaga2 ~]# docker swarm join --token SWMTKN-1-458pkq7alzqz0l3of63w5xfrtnahut600jd3smwnlz48
+7r4egm-9x5vklmhg3ua8vf94ubfmk9tp 172.31.16.37:2377
+This node joined a swarm as a worker.
+```
+
+### Getting current status of the cluster
+
+- Run this in the manager
+
+```
+user@andregonzaga1 ~]$ docker node ls
+ID                            HOSTNAME                        STATUS              AVAILABILITY        M
+ANAGER STATUS      ENGINE VERSION
+2krefp5w2qo8rmhc7qt13v9g5 *   andregonzaga1.mylabserver.com   Ready               Active              L
+eader              18.06.1-ce
+ie4uzm013k9qzdfbbe0vlt4z1     andregonzaga2.mylabserver.com   Ready               Active               
+                   18.06.1-ce
+ytawjkpdaxf0ujorrdqoigua9     andregonzaga3.mylabserver.com   Ready               Active               
+                   18.06.1-ce
+```
+
+### To know more info about the cluster
+
+```
+[user@andregonzaga1 ~]$ docker system info | more
+```
+
+- In the middle of the output we will find something like:
+
+```Swarm: active
+ NodeID: 2krefp5w2qo8rmhc7qt13v9g5
+ Is Manager: true
+ ClusterID: 5wcekrqdi8uks7nhlc34w2wm4
+ Managers: 1
+ Nodes: 3
+ ```
+ 
+                    
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
