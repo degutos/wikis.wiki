@@ -86,7 +86,7 @@ before         `location / {` add:
 - elinks http://127.0.0.1
 
 
-###Enabling SeLinux and testing again
+### Enabling SeLinux and testing again
 
 ```[root@andregonzaga1c nginx]# setenforce 0```
 ```[root@andregonzaga1c nginx]# getenforce ```
@@ -94,23 +94,23 @@ before         `location / {` add:
 - elinks http://127.0.0.1
 
 
-###Installing package to set up SeLinux
+### Installing package to set up SeLinux
 
 ```[root@andregonzaga1c nginx]# yum install -y setroubleshoot-server selinux-policy-devel```
 
 
-###Checking default http ports for SeLinux
+### Checking default http ports for SeLinux
 
 `[root@andregonzaga1c nginx]# sepolicy network -t http_port_t`
 
 
-###Enabling new Port 8080 to the SeLinux
+### Enabling new Port 8080 to the SeLinux
 
 ```[root@andregonzaga1c nginx]# semanage port -m -t http_port_t -p tcp 8080```
 `[root@andregonzaga1c nginx]# sepolicy network -t http_port_t`
 
 
-###Enabling SeLinux default policy again 
+### Enabling SeLinux default policy again 
 
 `[root@andregonzaga1c nginx]# setenforce 1`
 `[root@andregonzaga1c nginx]# getenforce`
@@ -118,7 +118,7 @@ before         `location / {` add:
 **Open your browser and access your Jenkins address**
 
 
-###How to check temp password for Jenkins installation
+### How to check temp password for Jenkins installation
 
 `[root@andregonzaga1c nginx]# cat /var/lib/jenkins/secrets/initialAdminPassword`
 
@@ -127,7 +127,7 @@ before         `location / {` add:
 `Manage Jenkins` on left menu
 and look at the error about proxy reverse.
 
-###How to fix proxy reverse - Check also in Jenkins UI where example is available 
+### How to fix proxy reverse - Check also in Jenkins UI where example is available 
 
 `[root@andregonzaga1c nginx]# vi /etc/nginx/nginx.conf`
 
