@@ -3,126 +3,133 @@
 
 
 
-Jenkins Installation
+# Jenkins Installation
 
-OS: CentOS Linux release 7.5.1804 (Core) 
-
-
-
-Adding new repository for Jenkins package
-
-[root@andregonzaga1c ~]# wget -O /etc/yum.repos.d/jenkins.repo http://pkg.jenkins-ci.org/redhat/jenkins.repo
+_OS: CentOS Linux release 7.5.1804 (Core)_
 
 
-Importing our package rpm key for security purpose
 
-[root@andregonzaga1c yum.repos.d]# sudo rpm --import https://jenkins-ci.org/redhat/jenkins-ci.org.key
+### Adding new repository for Jenkins package
 
-
-Update our package cache
-
-[root@andregonzaga1c yum.repos.d]# yum update
+`[root@andregonzaga1c ~]# wget -O /etc/yum.repos.d/jenkins.repo http://pkg.jenkins-ci.org/redhat/jenkins.repo`
 
 
-Installing Jenkins
+### Importing our package rpm key for security purpose
 
-[root@andregonzaga1c yum.repos.d]# yum install jenkins
-
-
-Installing Java Openjdk package - Jenkins rely on this to work
-
-[root@andregonzaga1c yum.repos.d]# yum install java-1.8.0-openjdk
+`[root@andregonzaga1c yum.repos.d]# sudo rpm --import https://jenkins-ci.org/redhat/jenkins-ci.org.key`
 
 
-Check if any firewall configuration is denying any access
+### Update our package cache
 
-root@andregonzaga1c yum.repos.d]# systemctl status firewalld
+`[root@andregonzaga1c yum.repos.d]# yum update`
+
+
+## Installing Jenkins
+
+`[root@andregonzaga1c yum.repos.d]# yum install jenkins`
+
+
+### Installing Java Openjdk package - Jenkins rely on this to work
+
+`[root@andregonzaga1c yum.repos.d]# yum install java-1.8.0-openjdk`
+
+
+**Check if any firewall configuration is denying any access**
+
+```root@andregonzaga1c yum.repos.d]# systemctl status firewalld
 Unit firewalld.service could not be found.
 [root@andregonzaga1c yum.repos.d]# systemctl status iptables
 Unit iptables.service could not be found.
+```
 
-
-Start and enable Jenkins to run after restart
+**Start and enable Jenkins to run after restart**
+```
 [root@andregonzaga1c yum.repos.d]# systemctl start jenkins
 [root@andregonzaga1c yum.repos.d]# systemctl enable jenkins
+```
 
+**Testing Jenkins response on 8080**
 
-Testing Jenkins response on 8080
-
+```
 [root@andregonzaga1c yum.repos.d]# yum install telnet
 [root@andregonzaga1c yum.repos.d]# telnet localhost 8080
 say "hello" and check if it responds 
+```
 
+### Setting up proxy configuration to work around a redirection port from 80 to 8080
 
-Setting up proxy configuration to work around a redirection port from 80 to 8080
-
+```
 [root@andregonzaga1c yum.repos.d]# yum install ngnix
 [root@andregonzaga1c yum.repos.d]# systemctl start nginx
 [root@andregonzaga1c yum.repos.d]# systemctl enable nginx
+```
 
+```
 [root@andregonzaga1c nginx]# vi /etc/nginx/nginx.conf
+```
 
 before         `location / {` add:
 `                 proxy_pass http://127.0.0.1:8080;`
 
-Restart nginx
+**Restart nginx**
 
-[root@andregonzaga1c nginx]# systemctl restart nginx
-
-
-Installing elinks and testing against jenkins
-
-[root@andregonzaga1c nginx]# yum install elinks
+`[root@andregonzaga1c nginx]# systemctl restart nginx`
 
 
-elinks http://127.0.0.1:8080
+### Installing elinks and testing against jenkins
 
-elinks http://127.0.0.1
-
-
-Enabling SeLinux and testing again
-
-[root@andregonzaga1c nginx]# setenforce 0
-[root@andregonzaga1c nginx]# getenforce 
-elinks http://127.0.0.1
+```[root@andregonzaga1c nginx]# yum install elinks```
 
 
-Installing package to set up SeLinux
+- elinks http://127.0.0.1:8080
 
-[root@andregonzaga1c nginx]# yum install -y setroubleshoot-server selinux-policy-devel
-
-
-Checking default http ports for SeLinux
-
-[root@andregonzaga1c nginx]# sepolicy network -t http_port_t
+- elinks http://127.0.0.1
 
 
-Enabling new Port 8080 to the SeLinux
+###Enabling SeLinux and testing again
 
-[root@andregonzaga1c nginx]# semanage port -m -t http_port_t -p tcp 8080
-[root@andregonzaga1c nginx]# sepolicy network -t http_port_t
-
-
-Enabling SeLinux default policy again 
-
-[root@andregonzaga1c nginx]# setenforce 1
-[root@andregonzaga1c nginx]# getenforce
-
-Open your browser and access your Jenkins address
+```[root@andregonzaga1c nginx]# setenforce 0```
+```[root@andregonzaga1c nginx]# getenforce ```
+ 
+- elinks http://127.0.0.1
 
 
-How to check temp password for Jenkins installation
+###Installing package to set up SeLinux
 
-[root@andregonzaga1c nginx]# cat /var/lib/jenkins/secrets/initialAdminPassword
+```[root@andregonzaga1c nginx]# yum install -y setroubleshoot-server selinux-policy-devel```
 
 
-After Jenkins installation check 
+###Checking default http ports for SeLinux
+
+`[root@andregonzaga1c nginx]# sepolicy network -t http_port_t`
+
+
+###Enabling new Port 8080 to the SeLinux
+
+```[root@andregonzaga1c nginx]# semanage port -m -t http_port_t -p tcp 8080```
+`[root@andregonzaga1c nginx]# sepolicy network -t http_port_t`
+
+
+###Enabling SeLinux default policy again 
+
+`[root@andregonzaga1c nginx]# setenforce 1`
+`[root@andregonzaga1c nginx]# getenforce`
+
+**Open your browser and access your Jenkins address**
+
+
+###How to check temp password for Jenkins installation
+
+`[root@andregonzaga1c nginx]# cat /var/lib/jenkins/secrets/initialAdminPassword`
+
+
+**After Jenkins installation check **
 `Manage Jenkins` on left menu
 and look at the error about proxy reverse.
 
-How to fix proxy reverse - Check also in Jenkins UI where example is available 
+###How to fix proxy reverse - Check also in Jenkins UI where example is available 
 
-[root@andregonzaga1c nginx]# vi /etc/nginx/nginx.conf
+`[root@andregonzaga1c nginx]# vi /etc/nginx/nginx.conf`
 
 
 Add the following content after `proxy_pass http://127.0.0.1:8080;`
@@ -145,7 +152,7 @@ Add the following content after `proxy_pass http://127.0.0.1:8080;`
       proxy_set_header Connection ""; # Clear for keepalive
 ```
 
-[root@andregonzaga1c nginx]# systemctl restart nginx
+`[root@andregonzaga1c nginx]# systemctl restart nginx`
 
 
 
