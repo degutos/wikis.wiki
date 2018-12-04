@@ -391,3 +391,65 @@ masters { 172.31.105.251; };
 ```
 [root@ip-172-31-101-217 ~]# dig @localhost server1.example.com
 ```
+
+
+
+## DNS Troubleshooting
+
+### check communication with curl
+
+`[cloud_user@andregonzaga1c ~]$ curl -I linuxacademy.com` 
+
+### Check your order of search
+
+`[cloud_user@andregonzaga1c ~]$ cat /etc/nsswitch.conf | grep hosts`
+
+### check your local configuration
+
+`[root@andregonzaga1c ~]# vi /etc/resolv.conf `
+
+
+### Check your DNS response
+
+`[cloud_user@andregonzaga1c ~]$ dig linuxacademy.com`
+
+### Check any external DNS like google or something else
+
+`[root@andregonzaga1c ~]# dig @1.1.1.1 linuxacademy.com`
+
+or
+
+`[root@andregonzaga1c ~]# dig @8.8.8.8 linuxacademy.com`
+
+
+### check if your DNS is responding to port 53
+
+`[root@andregonzaga1c ~]# telnet 172.31.0.2 53`
+
+### Check your route
+
+`[root@andregonzaga1c ~]# route -n`
+
+or
+
+`[root@andregonzaga1c ~]# netstat -r`
+
+### Ping your DNS server
+
+`[root@andregonzaga1c ~]# ping 172.31.0.2`
+
+
+### Check your NS server - Authority Servers
+
+`[root@andregonzaga1c ~]# dig NS linuxacademy.com`
+
+### Check your response from your Authority Server
+
+`[root@andregonzaga1c ~]# dig @ns-1994.awsdns-57.co.uk linuxacademy.com`
+
+### Check your Cache - TTL
+
+`[root@andregonzaga1c ~]# dig linuxacademy.com +noall +answer`
+
+
+
