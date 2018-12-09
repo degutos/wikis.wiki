@@ -453,3 +453,15 @@ or
 
 
 
+
+# Network communication Troubleshooting
+
+## How to Redirect port 80 to 8080
+
+### Install iptables services
+
+`yum install -y iptables-services`
+
+### Enable service to run
+systemctl enable --now iptables
+
