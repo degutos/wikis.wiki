@@ -398,7 +398,7 @@ masters { 172.31.105.251; };
 
 ### check communication with curl
 
-`[cloud_user@andregonzaga1c ~]$ curl -I linuxacademy.com` 
+`[cloud_user@andregonzaga1c ~]$ curl -I linuxacademy.com`
 
 ### Check your order of search
 
@@ -462,6 +462,137 @@ or
 
 `yum install -y iptables-services`
 
-### Enable service to run
-systemctl enable --now iptables
 
+### Enable service to run
+
+`systemctl enable --now iptables`
+
+
+### List current iptables rules
+
+`iptables -L`
+
+iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-port 8080
+
+iptables -L -t nat
+
+iptables -L --line-number
+
+iptables -I INPUT 4 -p tcp -m state --state NEW -m tcp --dport 8080 -j ACCEPT
+
+yum install -y httpd
+
+vi /etc/httpd/conf/httpd.conf
+
+- Change to port listen 8080
+
+systemctl enable --now httpd
+
+ss -lntp | grep :8080
+
+curl localhost:8080
+
+curl $IP_SERVER
+
+## Redirect port 8080 to internal server - Forward to server dnat
+
+- We are also opening port 80 from local server1
+
+### Redirecting 8080 to internal server
+
+```
+# iptables -t nat -A PREROUTING -p tcp --dport 8080 -j DNAT --to-destination 172.31.101.217:80
+```
+### Masquerade IP that pass through the router
+
+```
+# iptables -t nat -A POSTROUTING -j MASQUERADE
+```
+
+### Accept forward to internal server dport 80
+
+```
+# iptables -I FORWARD -p tcp -d 172.31.101.217 --dport 80 -m state --state NEW -j ACCEPT
+```
+
+### Accept forward related and established
+
+```
+# iptables -I FORWARD -m state --state RELATED,ESTABLISHED -j ACCEPT
+```
+
+### Accept INPUT on port 80 for New
+
+```
+# iptables -I INPUT 4 -p tcp -m state --state NEW --dport 80 -j ACCEPT
+```
+
+### Allow routing ip_forward
+
+```
+# echo 1 > /proc/sys/net/ipv4/ip_forward
+```
+
+## Using firewalld to FORWARD
+
+### Reseting iptables rules and enabling firewalld
+
+```
+[root@andregonzaga1c html]# systemctl stop iptables
+[root@andregonzaga1c html]# systemctl mask iptables
+Created symlink from /etc/systemd/system/iptables.service to /dev/null.
+[root@andregonzaga1c html]# systemctl unmask firewalld
+Removed symlink /etc/systemd/system/firewalld.service.
+[root@andregonzaga1c html]# systemctl enable --now firewalld
+Created symlink from /etc/systemd/system/dbus-org.fedoraproject.FirewallD1.service to /usr/lib/systemd/system/firewalld.service.
+Created symlink from /etc/systemd/system/multi-user.target.wants/firewalld.service to /usr/lib/systemd/system/firewalld.service.
+```
+
+### Redirecting port 80 to 8080
+
+# vi /etc/httpd/conf/httpd.conf
+
+- change Listen to 8080
+
+# systemctl restart httpd
+
+
+Redirect port 80 to 8080
+```
+# firewall-cmd --add-forward-port=port=80:proto=tcp:toport=8080
+```
+
+### Checking current rules
+
+```
+[root@andregonzaga1c html]# firewall-cmd --list-all
+public (active)
+  target: default
+  icmp-block-inversion: no
+  interfaces: eth0
+  sources:
+  services: dhcpv6-client ssh andre ntp ftp vnc-server http dns myservice myservice2
+  ports: 1234/tcp
+  protocols:
+  masquerade: no
+  forward-ports: port=80:proto=tcp:toport=8080:toaddr=
+  source-ports:
+  icmp-blocks:
+  rich rules:
+  ```
+
+### Removing rules
+
+```
+# firewall-cmd --remove-forward-port=port=80:proto=tcp:toport=8080
+```
+
+
+### Redirecting 8080 to internal server port 80
+
+```
+[root@andregonzaga1c html]# firewall-cmd --add-forward-port=port=8080:proto=tcp:toport=80:toaddr=172.31.101.217
+success
+[root@andregonzaga1c html]# firewall-cmd --add-masquerade
+success
+```
