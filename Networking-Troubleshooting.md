@@ -513,9 +513,9 @@ or
 # ss -lntp | grep :8080
 ```
 
-curl localhost:8080
+`curl localhost:8080`
 
-curl $IP_SERVER
+`curl $IP_SERVER`
 
 
 ## Redirect port 8080 to internal server - Forward to server dnat
