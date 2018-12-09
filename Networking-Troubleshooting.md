@@ -472,27 +472,51 @@ or
 
 `iptables -L`
 
-iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-port 8080
+### Redirecting 80 to 8080
+```
+# iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-port 8080
+```
 
-iptables -L -t nat
+```
+# iptables -L -t nat
+```
 
-iptables -L --line-number
+### Checking current rules with line number
+```
+# iptables -L --line-number
+```
 
-iptables -I INPUT 4 -p tcp -m state --state NEW -m tcp --dport 8080 -j ACCEPT
+### Accepting input on 8080
 
-yum install -y httpd
+```
+# iptables -I INPUT 4 -p tcp -m state --state NEW -m tcp --dport 8080 -j ACCEPT
+```
 
-vi /etc/httpd/conf/httpd.conf
+```
+# yum install -y httpd
+```
+
+### change http port to 8080
+
+```
+# vi  /etc/httpd/conf/httpd.conf
+```
 
 - Change to port listen 8080
 
-systemctl enable --now httpd
+```
+# systemctl enable --now httpd
+```
 
-ss -lntp | grep :8080
+### Check port listen
+```
+# ss -lntp | grep :8080
+```
 
 curl localhost:8080
 
 curl $IP_SERVER
+
 
 ## Redirect port 8080 to internal server - Forward to server dnat
 
