@@ -814,4 +814,99 @@ $ ssh -D 8080 cloud_user@$IP_Firewall
 - Set your Browser Proxy Configuration to access your localhost on port 80. Then try to access all internal through the browser
 
 
+# Squid proxy
+
+### Install squid
+
+```
+# yum install -y squid
+```
+
+
+### Enable squid
+
+```
+# systemctl enable --now squid
+```
+
+
+### Showing only valid lines in the config file
+
+```
+# cat /etc/squid/squid.conf |  grep  "^[^#]"
+```
+
+### Set http_proxy variable
+
+```
+[root@ip-172-31-96-192 ~]# export http_proxy="http://172.31.105.251:3128"
+```
+
+### Testing proxy from our client
+
+```
+[root@ip-172-31-96-192 ~]# curl -I linuxacademy.com
+
+```
+
+### Checking logs on the squid server 
+
+```
+[root@andregonzaga1c ~]# tail /var/log/squid/access.log 
+1544473208.064    165 172.31.96.192 TCP_MISS/302 397 HEAD http://linuxacademy.com/ - HIER_DIRECT/52.6.71.10 text/html
+
+```
+
+
+### Creating blacklist rule
+
+```
+# vi /etc/squid/squid.conf
+
+```
+- Add this acl to the file
+
+```
+#
+# INSERT YOUR OWN RULE(S) HERE TO ALLOW ACCESS FROM YOUR CLIENTS
+#
+
+acl blacklist dstdomain .linuxacademy.com
+http_access deny blacklist
+```
+
+### Restart squid
+
+```
+# systemctl restart squid
+
+```
+
+### Trying to access blacklist address from the client and getting denied 
+
+```
+[root@ip-172-31-96-192 ~]# curl -I linuxacademy.com
+HTTP/1.1 403 Forbidden
+Server: squid/3.5.20
+Mime-Version: 1.0
+Date: Mon, 10 Dec 2018 20:25:34 GMT
+Content-Type: text/html;charset=utf-8
+Content-Length: 3571
+X-Squid-Error: ERR_ACCESS_DENIED 0
+Vary: Accept-Language
+Content-Language: en
+X-Cache: MISS from andregonzaga1c.mylabserver.com
+X-Cache-Lookup: NONE from andregonzaga1c.mylabserver.com:3128
+Via: 1.1 andregonzaga1c.mylabserver.com (squid/3.5.20)
+Connection: keep-alive
+```
+
+
+
+
+
+
+
+
+
 
