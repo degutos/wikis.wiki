@@ -454,6 +454,146 @@ or
 
 
 
+# Network Connection Troubleshooting
+
+
+## Nice Tools
+
+- arping
+- ping, traceroute, tracepath
+- ss, telnet, tcpdump, nc
+- dig, service tools
+
+
+## ss - Check opened ports in the host
+
+
+```
+$ ss -lntp 
+```
+
+## curl - Check port 80
+
+```
+$ curl -I 172.31.105.251
+curl: (7) Failed connect to 172.31.105.251:80; Connection refused
+```
+
+
+### Check route
+
+```
+# ip route show
+```
+
+
+### Use telnet against any port
+
+```
+[root@andregonzaga2c ~]# telnet  172.31.105.251  80
+Trying 172.31.105.251...
+telnet: connect to address 172.31.105.251: Connection refused
+[root@andregonzaga2c ~]# telnet  172.31.105.251  443
+Trying 172.31.105.251...
+telnet: connect to address 172.31.105.251: No route to host
+```
+
+### nc
+
+- Package Name: nmap-ncat
+
+- Open the server port. Don't forget to open the port on firewall or disable it 
+`# nc -l 100` 
+
+`# firewall-cmd --add-port=100/tcp`
+
+- In the client try to reach that port and type anything
+`# telnet 172.31.105.251 100`
+hello
+
+### tcpdump
+
+
+#### Listen tcpdump in the server
+`# tcpdump port 100`
+
+#### Reach to the server from the client
+`# telnet 172.31.105.251 100`
+
+- we won't get any access but server will log the attempt to access
+
+#### tcpdump forcing ethX and client IP
+`# tcpdump -i eth0 -n src host 172.31.101.217`
+
+= This will focus only in specific ethX and client host
+
+#### tcpdump writing to a file
+`# tcpdump -Ai eth0 host 172.31.101.217 -w /tmp/capture.pcap` 
+
+#### tcpdump reading a file
+
+`# tcpdump -r /tmp/capture.pcap ` 
+
+
+## How to check in the server [ Firewall ] if a service is running 
+
+```
+# systemctl status {firewalld,iptables}
+```
+
+
+
+## Firewalld icmp block
+
+### To see all icmp types
+
+`[root@andregonzaga1c ~]# firewall-cmd --get-icmptypes `
+
+
+### How to block icmp
+
+```
+[root@andregonzaga1c ~]# firewall-cmd --add-icmp-block=echo-reply
+[root@andregonzaga1c ~]# firewall-cmd --add-icmp-block=echo-request
+```
+
+
+OR
+
+```
+[root@andregonzaga1c ~]# firewall-cmd --set-target=DROP --permanent
+```
+
+and 
+
+```
+[root@andregonzaga1c ~]# firewall-cmd --add-icmp-block-inversion
+```
+
+
+
+### Use arping to pass rules 
+
+```
+[root@andregonzaga2c ~]# ping -c3  172.31.105.251
+PING 172.31.105.251 (172.31.105.251) 56(84) bytes of data.
+
+--- 172.31.105.251 ping statistics ---
+3 packets transmitted, 0 received, 100% packet loss, time 2000ms
+
+[root@andregonzaga2c ~]# arping -c3  172.31.105.251
+ARPING 172.31.105.251 from 172.31.101.217 eth0
+Unicast reply from 172.31.105.251 [06:34:F2:C8:AA:00]  0.640ms
+Unicast reply from 172.31.105.251 [06:34:F2:C8:AA:00]  0.659ms
+Unicast reply from 172.31.105.251 [06:34:F2:C8:AA:00]  0.639ms
+Sent 3 probes (1 broadcast(s))
+Received 3 response(s)
+```
+
+
+
+
+
 # Network communication Troubleshooting
 
 ## How to Redirect port 80 to 8080
@@ -620,3 +760,58 @@ success
 [root@andregonzaga1c html]# firewall-cmd --add-masquerade
 success
 ```
+
+
+# SSH Tunel
+
+- Consider this topology 
+
+`Client1 ---> Firewall/Router ---> Server2`
+
+
+## Creating a port Local to access server behind router/firewall
+
+- This can be used when you want access router service and server2 service from your laptop outside of the network
+- Run this from your laptop to router/firewall
+
+```
+# ssh -L 8080:$IP_Behind_Firewall:80 cloud_user@$IP_Firewall
+```
+- 8080: is the localport, the laptop port
+- 80 is the server2 port which has the service. Not the firewall
+
+* Other example
+
+## Accessing 8080 to server2 content and 80 to firewall/router content
+
+```
+# ssh -L 8080:$IP_Behind_Firewall:80 -L 80:$IP_Firewall:80 cloud_user@$IP_Firewall
+```
+
+## Creating a port on the router/firewall redirecting to localhost laptop
+
+- This can be used when a boss wants to access a laptop content outside of the network
+- Run this from laptop to firewall/router
+
+```
+# ssh -R 8080:localhost:80 cloud_user@$IP_Firewall
+```
+
+
+- 8080 is port on the router/firewall which will be accessed 
+- 80 is localhost port where the service is available 
+- For this to work needs to change one variable in /etc/ssh/sshd_config `GatewayPorts yes` remove comment and restart httpd
+
+- to test on the internal server/boss computer: $ curl $IP_firewall:8080 This should display laptop content  
+
+
+## Creating ssh socks proxy 
+
+
+```
+$ ssh -D 8080 cloud_user@$IP_Firewall
+```
+- Set your Browser Proxy Configuration to access your localhost on port 80. Then try to access all internal through the browser
+
+
+
