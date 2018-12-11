@@ -905,6 +905,152 @@ Connection: keep-alive
 
 
 
+# How to Install SpeedTest-CLI 
+
+```
+curl -Lo speedtest-cli https://raw.githubusercontent.com/sivel/speedtest-cli/master/speedtest.py
+chmod +x speedtest-cli
+```
+
+## Running SpeedTest-CLI 
+
+```
+[cloud_user@andregonzaga1c ~]$ ./speedtest-cli 
+Retrieving speedtest.net configuration...
+Testing from Amazon.com (34.245.171.75)...
+Retrieving speedtest.net server list...
+Selecting best server based on ping...
+Hosted by Vodafone IE (Dublin) [1.78 km]: 3.199 ms
+Testing download speed................................................................................
+Download: 299.66 Mbit/s
+Testing upload speed................................................................................................
+Upload: 669.59 Mbit/s
+```
+
+
+# Load Balancing with HAProxy
+
+
+```
+ Client1 ==> HAProxy ==> Server1 
+		      \\==> Server2
+```
+
+- Server1 and Server2 will run httpd on port 8080
+- HAProxy will balance connections to server1 and server2
+
+
+## Installing HAProxy on HA Server
+
+```
+# yum install -y haproxy
+```
+
+- Make sure port 80 is open on haproxy and 8080 on server1 and server2
+
+```
+[root@andregonzaga1c ~]# vi /etc/haproxy/haproxy.cfg 
+
+```
+
+- Delete all lines under    ` maxconn                 3000`
+
+- Add the content below
+
+```
+frontend demo_app
+   bind *:80
+   mode http
+   default_backend apache_nodes
+
+backend apache_nodes
+   mode http
+   balance roundrobin
+   option forwardfor
+   server node1 $IP_Server1:8080 check
+   server node2 $IP_Server2:8080 check
+```
+
+- Restart haproxy server and test
+
+```
+[root@andregonzaga1c ~]# curl $IP_HAProxy
+<h1> Server1 </h1>
+[root@andregonzaga1c ~]# curl $IP_HAProxy
+<h1> Server2 </h1>
+
+```
+
+### Creating bash to run 10 times
+
+```
+[root@andregonzaga1c ~]# for i in {1..10}; do curl localhost; done
+<h1> Client1 </h1>
+<h1> Server2 </h1>
+<h1> Client1 </h1>
+<h1> Server2 </h1>
+<h1> Client1 </h1>
+<h1> Server2 </h1>
+<h1> Client1 </h1>
+<h1> Server2 </h1>
+<h1> Client1 </h1>
+<h1> Server2 </h1>
+```
+
+# Installing nginx as Load Balancing
+
+
+- Server1 and Server2 should run on port 80
+
+
+```
+[root@andregonzaga1c ~]# yum install -y epel-release
+[root@andregonzaga1c ~]# yum install -y nginx
+```
+
+### Setup configuration file
+```
+[root@andregonzaga1c ~]# vim /etc/nginx/nginx.conf
+```
+
+- delete from `worker_connections 1024; }` to end 
+
+### Add the below config
+
+```
+http {
+        upstream demoapp {
+        server 172.31.101.217;
+        server 172.31.96.192;
+        }
+
+        server {
+                listen 80;
+        location / {
+                proxy_pass http://demoapp;
+                }
+        }
+}
+
+```
+
+- restart nginx and test
+
+```
+[root@andregonzaga1c ~]# for i in {1..10};do curl localhost; done
+<h1> Client1 </h1>
+<h1> Server2 </h1>
+<h1> Client1 </h1>
+<h1> Server2 </h1>
+<h1> Client1 </h1>
+<h1> Server2 </h1>
+<h1> Client1 </h1>
+<h1> Server2 </h1>
+<h1> Client1 </h1>
+<h1> Server2 </h1>
+
+```
+
 
 
 
