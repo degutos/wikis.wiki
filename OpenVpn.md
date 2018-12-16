@@ -100,3 +100,52 @@ tls-auth /etc/openvpn/pfs.key
     inet6 fe80::be0a:e12a:bcf0:6cb3/64 scope link flags 800
        valid_lft forever preferred_lft forever
 ```
+
+[root@ip-10-0-1-10 openvpn]# mkdir -p server1/keys
+[root@ip-10-0-1-10 openvpn]# cp pfs.key server1/keys
+[root@ip-10-0-1-10 openvpn]# cp easy-rsa/pki/dh.pem server1/keys/
+[root@ip-10-0-1-10 openvpn]# cp easy-rsa/pki/ca.crt server1/keys/
+[root@ip-10-0-1-10 openvpn]# cp easy-rsa/pki/private/ca.key server1/keys/
+[root@ip-10-0-1-10 openvpn]# cp easy-rsa/pki/private/client.key server1/keys/
+[root@ip-10-0-1-10 openvpn]# cp easy-rsa/pki/issued/client.crt server1/keys/
+[root@ip-10-0-1-10 openvpn]# tar czvf /tmp/key.tgz server1/
+
+
+
+
+
+[root@ip-10-0-2-11 ~]# yum install -y epel-release
+
+[root@ip-10-0-2-11 ~]# yum install -y openvpn
+
+[root@ip-10-0-2-11 ~]# scp cloud_user@10.0.1.10:/tmp/key.tgz /etc/openvpn/
+
+
+[root@ip-10-0-2-11 openvpn]# vi client.conf
+
+
+client
+dev tun
+proto tcp
+remote 10.0.1.10 1194
+ca server1/keys/ca.crt
+cert server1/keys/client.crt
+key server1/keys/client.key
+tls-version-min 1.2
+tls-cipher TLS-ECDHE-RSA-WITH-AES-128-GCM-SHA256:TLS-ECDHE-ECDSA-WITH-AES-128-GCM-SHA256:TLS-ECDHE-RSA-WITH-AES-256-GCM-SHA384:TLS-ECDHE-RSA-WITH-AES-256-CBC-SHA256
+cipher AES-256-CBC
+resolv-retry infinite
+auth-retry none
+nobind
+route-nopull
+persist-key
+persist-tun
+ns-cert-type server
+comp-lzo
+verb 3
+tls-client
+tls-auth server1/keys/pfs.key
+
+
+
+[root@ip-10-0-2-11 openvpn]# systemctl enable --now openvpn@client.service
