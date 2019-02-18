@@ -1052,7 +1052,21 @@ http {
 ```
 
 
+# How to grep OR - for two or more arguments 
 
+```
+[root@agonzaga2 ~]# ls -l | grep 'hardcopy\|original'
+-rw-r--r--. 1 root root   611 Feb 15 05:21 hardcopy.1
+-rw-------. 1 root root  1372 Jan  4 15:29 original-ks.cfg
+```
+
+or
+
+```
+[root@agonzaga2 ~]# ls -l | grep -e hardcopy -e original
+-rw-r--r--. 1 root root   611 Feb 15 05:21 hardcopy.1
+-rw-------. 1 root root  1372 Jan  4 15:29 original-ks.cfg
+```
 
 
 
