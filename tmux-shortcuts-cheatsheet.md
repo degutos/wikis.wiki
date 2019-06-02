@@ -2,11 +2,11 @@
 
 start new:
 
-    `tmux`
+    tmux
 
 start new with session name:
 
-    `tmux new -s myname``
+    tmux new -s myname
 
 attach:
 
