@@ -66,5 +66,4 @@ In tmux, hit the prefix `ctrl+b` (my modified prefix is ctrl+a) and then:
 ## Scroll up or down
 
     Ctrl + B + PageUp or PageDown (Fn + arrow Up or Fn + arrow Down )
-
-
+    q kill scroll mode and back to command mode
