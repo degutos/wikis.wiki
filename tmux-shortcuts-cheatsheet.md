@@ -61,3 +61,10 @@ In tmux, hit the prefix `ctrl+b` (my modified prefix is ctrl+a) and then:
     <prefix> { (Move the current pane left)
     <prefix> } (Move the current pane right)
     <prefix> z toggle pane zoom
+
+
+## Scroll up or down
+
+    Ctrl + B + PageUp or PageDown (Fn + arrow Up or Fn + arrow Down )
+
+
