@@ -67,3 +67,12 @@ In tmux, hit the prefix `ctrl+b` (my modified prefix is ctrl+a) and then:
 
     Ctrl + B + PageUp or PageDown (Fn + arrow Up or Fn + arrow Down )
     q kill scroll mode and back to command mode
+
+## Scrolling with mouse 
+
+```
+[cloud_user@andregonzaga1c ~]$ cat .tmux.conf
+set-option -g mode-mouse on
+```
+
+
