@@ -27,6 +27,12 @@ sudo yum install docker-ce
 Loaded plugins: fastestmirror
 Loading mirror speeds from cached hostfile
 ```
+## Installing docker by Script
+
+```
+[cloud_user@andregonzaga1c /]$ wget -qO- https://get.docker.com |sh
+```
+
 
 - Starting docker and enabling to boot start
 ```
