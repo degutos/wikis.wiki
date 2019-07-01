@@ -3,6 +3,172 @@
 
 # Linux Networking
 
+### Basic commands to check IP configuration
+
+#### ifconfig
+
+This is a deprecated ifconfig command
+
+```
+[cloud_user@andregonzaga2c ~]$ ifconfig
+eth0: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 9001
+        inet 172.31.23.199  netmask 255.255.240.0  broadcast 172.31.31.255
+        inet6 2a05:d018:85:e102:478f:4148:bfb8:fe06  prefixlen 128  scopeid 0x0<global>
+        inet6 fe80::843:8eff:feaa:da0c  prefixlen 64  scopeid 0x20<link>
+        ether 0a:43:8e:aa:da:0c  txqueuelen 1000  (Ethernet)
+        RX packets 1311  bytes 271498 (265.1 KiB)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 1341  bytes 244152 (238.4 KiB)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+lo: flags=73<UP,LOOPBACK,RUNNING>  mtu 65536
+        inet 127.0.0.1  netmask 255.0.0.0
+        inet6 ::1  prefixlen 128  scopeid 0x10<host>
+        loop  txqueuelen 1000  (Local Loopback)
+        RX packets 8  bytes 556 (556.0 B)
+        RX errors 0  dropped 0  overruns 0  frame 0
+        TX packets 8  bytes 556 (556.0 B)
+        TX errors 0  dropped 0 overruns 0  carrier 0  collisions 0
+
+```
+
+#### Showing IP configuration with ip command
+
+```
+[cloud_user@andregonzaga2c ~]$ ip a show
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host
+       valid_lft forever preferred_lft forever
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9001 qdisc pfifo_fast state UP group default qlen 1000
+    link/ether 0a:43:8e:aa:da:0c brd ff:ff:ff:ff:ff:ff
+    inet 172.31.23.199/20 brd 172.31.31.255 scope global noprefixroute dynamic eth0
+       valid_lft 3133sec preferred_lft 3133sec
+    inet6 2a05:d018:85:e102:478f:4148:bfb8:fe06/128 scope global noprefixroute dynamic
+       valid_lft 437sec preferred_lft 137sec
+    inet6 fe80::843:8eff:feaa:da0c/64 scope link noprefixroute
+       valid_lft forever preferred_lft forever
+```
+
+#### Nmcli
+
+This is used as Centos and RH Linux version
+
+```
+[cloud_user@andregonzaga2c ~]$ nmcli
+eth0: connected to System eth0
+        "eth0"
+        ethernet (vif), 0A:43:8E:AA:DA:0C, hw, mtu 9001
+        ip4 default, ip6 default
+        inet4 172.31.23.199/20
+        route4 0.0.0.0/0
+        route4 172.31.16.0/20
+        inet6 2a05:d018:85:e102:478f:4148:bfb8:fe06/128
+        inet6 fe80::843:8eff:feaa:da0c/64
+        route6 fe80::/64
+        route6 2a05:d018:85:e102::/64
+        route6 ::/0
+        route6 ff00::/8
+        route6 2a05:d018:85:e102:478f:4148:bfb8:fe06/128
+
+lo: unmanaged
+        "lo"
+        loopback (unknown), 00:00:00:00:00:00, sw, mtu 65536
+
+DNS configuration:
+        servers: 172.31.0.2
+        domains: mylabserver.com
+        interface: eth0
+
+Use "nmcli device show" to get complete information about known devices and
+"nmcli connection show" to get an overview on active connection profiles.
+```
+
+#### Showing nmcli with more details
+
+```
+[cloud_user@andregonzaga2c ~]$ nmcli device show
+GENERAL.DEVICE:                         eth0
+GENERAL.TYPE:                           ethernet
+GENERAL.HWADDR:                         0A:43:8E:AA:DA:0C
+GENERAL.MTU:                            9001
+GENERAL.STATE:                          100 (connected)
+GENERAL.CONNECTION:                     System eth0
+GENERAL.CON-PATH:                       /org/freedesktop/NetworkManager/ActiveConnection/1
+WIRED-PROPERTIES.CARRIER:               on
+IP4.ADDRESS[1]:                         172.31.23.199/20
+IP4.GATEWAY:                            172.31.16.1
+IP4.ROUTE[1]:                           dst = 0.0.0.0/0, nh = 172.31.16.1, mt = 100
+IP4.ROUTE[2]:                           dst = 172.31.16.0/20, nh = 0.0.0.0, mt = 100
+IP4.DNS[1]:                             172.31.0.2
+IP4.DOMAIN[1]:                          mylabserver.com
+IP6.ADDRESS[1]:                         2a05:d018:85:e102:478f:4148:bfb8:fe06/128
+IP6.ADDRESS[2]:                         fe80::843:8eff:feaa:da0c/64
+IP6.GATEWAY:                            fe80::87e:efff:fe58:df77
+IP6.ROUTE[1]:                           dst = fe80::/64, nh = ::, mt = 100
+IP6.ROUTE[2]:                           dst = 2a05:d018:85:e102::/64, nh = ::, mt = 100
+IP6.ROUTE[3]:                           dst = ::/0, nh = fe80::87e:efff:fe58:df77, mt = 100
+IP6.ROUTE[4]:                           dst = ff00::/8, nh = ::, mt = 256, table=255
+IP6.ROUTE[5]:                           dst = 2a05:d018:85:e102:478f:4148:bfb8:fe06/128, nh = ::, mt = 100
+
+GENERAL.DEVICE:                         lo
+GENERAL.TYPE:                           loopback
+GENERAL.HWADDR:                         00:00:00:00:00:00
+GENERAL.MTU:                            65536
+GENERAL.STATE:                          10 (unmanaged)
+GENERAL.CONNECTION:                     --
+GENERAL.CON-PATH:                       --
+IP4.ADDRESS[1]:                         127.0.0.1/8
+IP4.GATEWAY:                            --
+IP6.ADDRESS[1]:                         ::1/128
+IP6.GATEWAY:                            --
+```
+
+#### Showing route details
+
+```
+[cloud_user@andregonzaga2c ~]$ ip route show
+default via 172.31.16.1 dev eth0 proto dhcp metric 100
+172.31.16.0/20 dev eth0 proto kernel scope link src 172.31.23.199 metric 100
+```
+
+```
+[cloud_user@andregonzaga2c ~]$ routel
+         target            gateway          source    proto    scope    dev tbl
+        default        172.31.16.1                     dhcp            eth0
+   172.31.16.0/ 20                   172.31.23.199   kernel     link   eth0
+      127.0.0.0          broadcast       127.0.0.1   kernel     link     lo local
+     127.0.0.0/ 8            local       127.0.0.1   kernel     host     lo local
+      127.0.0.1              local       127.0.0.1   kernel     host     lo local
+127.255.255.255          broadcast       127.0.0.1   kernel     link     lo local
+    172.31.16.0          broadcast   172.31.23.199   kernel     link   eth0 local
+  172.31.23.199              local   172.31.23.199   kernel     host   eth0 local
+  172.31.31.255          broadcast   172.31.23.199   kernel     link   eth0 local
+            ::/ 96     unreachable                                       lo
+::ffff:0.0.0.0/ 96     unreachable                                       lo
+    2002:a00::/ 24     unreachable                                       lo
+   2002:7f00::/ 24     unreachable                                       lo
+   2002:a9fe::/ 32     unreachable                                       lo
+   2002:ac10::/ 28     unreachable                                       lo
+   2002:c0a8::/ 32     unreachable                                       lo
+   2002:e000::/ 19     unreachable                                       lo
+2a05:d018:85:e102:478f:4148:bfb8:fe06                                      kernel            eth0
+2a05:d018:85:e102::/ 64                                       ra            eth0
+   3ffe:ffff::/ 32     unreachable                                       lo
+        fe80::/ 64                                   kernel            eth0
+        default    fe80::87e:efff:fe58:df77                       ra            eth0
+        default        unreachable                   kernel              lo
+            ::1              local                   unspec              lo local
+2a05:d018:85:e102:478f:4148:bfb8:fe06              local                   unspec              lo local
+fe80::843:8eff:feaa:da0c              local                   unspec              lo local
+        ff00::/ 8                                                      eth0 local
+        default        unreachable                   kernel              lo
+```
+
+
+
 #### Getting dhcp lease information
 
 ```
@@ -1067,6 +1233,5 @@ or
 -rw-r--r--. 1 root root   611 Feb 15 05:21 hardcopy.1
 -rw-------. 1 root root  1372 Jan  4 15:29 original-ks.cfg
 ```
-
 
 
