@@ -191,6 +191,22 @@ lease {
   expire 5 2018/04/27 17:45:09;
   ```
 
+#### ARP
+
+Check with ip n (neighbour) and check the arp table
+
+```
+[root@andregonzaga ~]# ip n
+169.57.25.67 dev eth1 lladdr e4:c7:22:61:90:41 STALE
+169.57.25.66 dev eth1 lladdr e4:c7:22:63:bf:41 STALE
+169.57.25.65 dev eth1 lladdr 00:00:0c:9f:f0:01 REACHABLE
+10.130.75.130 dev eth0 lladdr e4:c7:22:60:27:41 STALE
+10.130.75.131 dev eth0 lladdr e4:c7:22:61:12:41 STALE
+10.130.75.129 dev eth0 lladdr 00:00:0c:9f:f0:01 REACHABLE
+fe80::e6c7:22ff:fe63:bf41 dev eth1 lladdr e4:c7:22:63:bf:41 router STALE
+fe80::e6c7:22ff:fe61:9041 dev eth1 lladdr e4:c7:22:61:90:41 router STALE
+```
+
 
 #### Checking DHCPOFFER information
 
@@ -1233,5 +1249,4 @@ or
 -rw-r--r--. 1 root root   611 Feb 15 05:21 hardcopy.1
 -rw-------. 1 root root  1372 Jan  4 15:29 original-ks.cfg
 ```
-
 
