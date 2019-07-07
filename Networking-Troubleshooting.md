@@ -167,6 +167,22 @@ fe80::843:8eff:feaa:da0c              local                   unspec            
         default        unreachable                   kernel              lo
 ```
 
+#### How to change network interface name to `eth` 
+
+```
+vi /etc/default/grub
+```
+
+- Add variable:
+
+
+GRUB_CMDLINE_LINUX="rd.lvm.lv=centos/swap console=ttyS0,115200n8 vconsole.font=latarcyrheb-sun16 rd.lvm.lv=centos/root crashkernel=auto vconsole.keymap=us `net.ifnames=0 biosdevname=0"`
+
+- Rebuild grub:
+
+```
+# grub2-mkconfig -o /boot/grub2/grub.cfg 
+```
 
 
 #### Getting dhcp lease information
@@ -1249,4 +1265,3 @@ or
 -rw-r--r--. 1 root root   611 Feb 15 05:21 hardcopy.1
 -rw-------. 1 root root  1372 Jan  4 15:29 original-ks.cfg
 ```
-
