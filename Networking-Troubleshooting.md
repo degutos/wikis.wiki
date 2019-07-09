@@ -308,6 +308,90 @@ Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkMa
 [root@fedora-28 ~]# nmcli connection modify enp0s5 ipv4.addresses 10.211.55.50/24,10.211.55.51/24,10.211.55.52/24
 ```
 
+
+### Working with bonding 
+
+
+#### Checking current network config
+
+```
+[root@andregonzaga2c ~]# nmcli
+eth0: connected to System eth0
+        "eth0"
+        ethernet (vif), 0A:43:8E:AA:DA:0C, hw, mtu 9001
+        ip4 default, ip6 default
+        inet4 172.31.23.199/20
+        route4 0.0.0.0/0
+        route4 172.31.16.0/20
+        inet6 2a05:d018:85:e102:478f:4148:bfb8:fe06/128
+        inet6 fe80::843:8eff:feaa:da0c/64
+        route6 fe80::/64
+        route6 2a05:d018:85:e102::/64
+        route6 ::/0
+        route6 2a05:d018:85:e102:478f:4148:bfb8:fe06/128
+        route6 ff00::/8
+
+lo: unmanaged
+        "lo"
+        loopback (unknown), 00:00:00:00:00:00, sw, mtu 65536
+
+DNS configuration:
+        servers: 172.31.0.2
+        domains: mylabserver.com
+        interface: eth0
+
+Use "nmcli device show" to get complete information about known devices and
+"nmcli connection show" to get an overview on active connecti
+```
+
+#### Creating new bond interface
+
+```
+[root@andregonzaga2c ~]# nmcli connection add con-name bond0 type bond ifname bond0 mode active-backup ip4 192.168.10.5/24
+Connection 'bond0' (a6df4c2e-8ee5-4d59-a1bf-21aa2290ee13) successfully added.
+[root@andregonzaga2c ~]# nmcli
+eth0: connected to System eth0
+        "eth0"
+        ethernet (vif), 0A:43:8E:AA:DA:0C, hw, mtu 9001
+        ip4 default, ip6 default
+        inet4 172.31.23.199/20
+        route4 0.0.0.0/0
+        route4 172.31.16.0/20
+        inet6 2a05:d018:85:e102:478f:4148:bfb8:fe06/128
+        inet6 fe80::843:8eff:feaa:da0c/64
+        route6 fe80::/64
+        route6 ff00::/8
+        route6 2a05:d018:85:e102::/64
+        route6 ::/0
+        route6 2a05:d018:85:e102:478f:4148:bfb8:fe06/128
+
+bond0: connected to bond0
+        "bond0"
+        bond, 2A:24:E1:04:E2:DC, sw, mtu 1500
+        inet4 192.168.10.5/24
+        route4 192.168.10.0/24
+
+lo: unmanaged
+        "lo"
+        loopback (unknown), 00:00:00:00:00:00, sw, mtu 65536
+
+DNS configuration:
+        servers: 172.31.0.2
+        domains: mylabserver.com
+        interface: eth0
+```
+
+#### Checking only connections
+
+```
+[root@andregonzaga2c ~]# nmcli c
+NAME         UUID                                  TYPE      DEVICE
+bond0        a6df4c2e-8ee5-4d59-a1bf-21aa2290ee13  bond      bond0
+System eth0  5fb06bd0-0bb0-7ffb-45f1-d6edd65f3e03  ethernet  eth0
+System ens5  8126c120-a964-e959-ff98-ac4973344505  ethernet  --
+```
+
+
 #### install teamd
 
 ``` yum install teamd bash-completion -y```
