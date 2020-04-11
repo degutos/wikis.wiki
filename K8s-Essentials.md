@@ -3,6 +3,7 @@
 
 ## How to Install a Kubernetes in cluster 
 
+
 1. Install Docker on all three nodes.
    Do the following on all three nodes:
 ```
@@ -16,11 +17,13 @@ sudo apt-get install -y docker-ce=18.06.1~ce~3-0~ubuntu
 sudo apt-mark hold docker-ce
 ```
 
+
 2. Verify that Docker is up and running with:
 ```
 sudo systemctl status docker
 ```
 Make sure the Docker service status is active (running)!
+
 
 3. Install Kubeadm, Kubelet, and Kubectl on all three nodes.
 Install the Kubernetes components by running this on all three nodes:
@@ -33,6 +36,7 @@ sudo apt-get update
 sudo apt-get install -y kubelet=1.12.7-00 kubeadm=1.12.7-00 kubectl=1.12.7-00
 sudo apt-mark hold kubelet kubeadm kubectl
 ```
+
 
 4. Bootstrap the cluster on the Kube master node.
 On the Kube master node, do this:
@@ -59,6 +63,7 @@ kubectl version
 This command should `return both a Client Version and a Server Version`.
 
 
+
 5. Join the two Kube worker nodes to the cluster.
 Copy the kubeadm join command that was printed by the kubeadm init command earlier, with the token and hash. 
 `Run this command on both worker nodes`, but make sure you add sudo in front of it:
@@ -82,11 +87,13 @@ Note that the nodes are expected to be in the `NotReady` state for now.
 
 Set up cluster networking with flannel.
 
+
 6. Turn on iptables bridge calls on all three nodes:
 ```
 echo "net.bridge.bridge-nf-call-iptables=1" | sudo tee -a /etc/sysctl.conf
 sudo sysctl -p
 ```
+
 
 7. Next, run this only on the Kube master node:
 ```
