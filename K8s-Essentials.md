@@ -22,7 +22,7 @@ sudo apt-mark hold docker-ce
 ```
 sudo systemctl status docker
 ```
-Make sure the Docker service status is active (running)!
+_Make sure the Docker service status is active (running)!_
 
 
 3. Install Kubeadm, Kubelet, and Kubectl on all three nodes.
@@ -44,7 +44,9 @@ On the Kube master node, do this:
 sudo kubeadm init --pod-network-cidr=10.244.0.0/16
 ```
 
-That command may take a few minutes to complete.
+_That command may take a few minutes to complete._
+
+
 When it is done, set up the local kubeconfig:
 
 ```
@@ -53,14 +55,14 @@ sudo cp -i /etc/kubernetes/admin.conf $HOME/.kube/config
 sudo chown $(id -u):$(id -g) $HOME/.kube/config
 ```
 
-Take note that the kubeadm init command printed a long kubeadm join command to the screen. You will need that kubeadm join command in the next step!
+_Take note that the kubeadm init command printed a long kubeadm join command to the screen. You will need that kubeadm join command in the next step!_
 
 Run the following commmand on the Kube master node to verify it is up and running:
 ```
 kubectl version
 ```
 
-This command should `return both a Client Version and a Server Version`.
+_This command should `return both a Client Version and a Server Version`._
 
 
 
@@ -83,12 +85,12 @@ ip-10-0-1-102   NotReady   <none>   8s    v1.12.2
 ip-10-0-1-103   NotReady   <none>   5s    v1.12.2
 ```
 
-Note that the nodes are expected to be in the `NotReady` state for now.
+_Note that the nodes are expected to be in the `NotReady` state for now._
 
-Set up cluster networking with flannel.
+6. Set up cluster networking with flannel.
 
 
-6. Turn on iptables bridge calls on all three nodes:
+Turn on iptables bridge calls on all three nodes:
 ```
 echo "net.bridge.bridge-nf-call-iptables=1" | sudo tee -a /etc/sysctl.conf
 sudo sysctl -p
@@ -100,11 +102,11 @@ sudo sysctl -p
 kubectl apply -f https://raw.githubusercontent.com/coreos/flannel/bc79dd1505b0c8681ece4de4c0d86c5cd2643275/Documentation/kube-flannel.yml
 ```
 
-Now flannel is installed! Make sure it is working by checking the node status again:
+_Now flannel is installed! Make sure it is working by checking the node status again:_
 
 `kubectl get nodes`
 
-After a short time, all three nodes should be in the Ready state. If they are not all Ready the first time you run kubectl get nodes, wait a few moments and try again. It should look something like this:
+_After a short time, all three nodes should be in the Ready state. If they are not all Ready the first time you run kubectl get nodes, wait a few moments and try again. It should look something like this:_
 ```
 NAME            STATUS   ROLES    AGE   VERSION
 ip-10-0-1-101   Ready    master   85s   v1.12.2
