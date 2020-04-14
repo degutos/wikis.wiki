@@ -1,7 +1,7 @@
 
 # K8s Essentials
 
-## How to Install a Kubernetes in cluster 
+## How to Install a Kubernetes in cluster [ubuntu]
 
 
 1. Install Docker on all three nodes.
