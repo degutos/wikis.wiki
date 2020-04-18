@@ -96,3 +96,28 @@ Note: Complete the following steps on the NODES ONLY!
 kubectl get nodes
 ```
 
+### Create and Scale a Deployment Using kubectl
+
+Note: These commands will only be run on the master node.
+
+Create a simple deployment:
+```
+kubectl create deployment nginx --image=nginx
+```
+
+Inspect the pod:
+```
+kubectl get pods
+```
+
+Scale the deployment:
+```
+kubectl scale deployment nginx --replicas=4
+```
+
+Inspect the pods. We should have four now:
+```
+kubectl get pods
+```
+
+
