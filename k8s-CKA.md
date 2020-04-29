@@ -134,6 +134,7 @@ kubectl explain pod .spec
 kubectl explain pod.spec
 kubectl explain pod.spec.containers
 kubectl explain pod.spec.containers |less
+```
 
 
 Creating busybox pod yaml file
