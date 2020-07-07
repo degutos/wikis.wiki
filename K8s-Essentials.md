@@ -37,6 +37,14 @@ sudo apt-get install -y kubelet=1.12.7-00 kubeadm=1.12.7-00 kubectl=1.12.7-00
 sudo apt-mark hold kubelet kubeadm kubectl
 ```
 
+Note:
+We need to disable swap on those 03 Nodes
+
+```
+sudo vim /etc/fstab
+# comment the swapp line
+sudo swapoff -a
+```
 
 4. Bootstrap the cluster on the Kube master node.
 On the Kube master node, do this:
@@ -99,8 +107,7 @@ sudo sysctl -p
 
 7. Next, run this only on the Kube master node:
 ```
-kubectl apply -f https://raw.githubusercontent.com/coreos/flannel/bc79dd1505b0c8681ece4de4c0d86c5cd2643275/Documentation/kube-flannel.yml
-```
+kubectl apply -f "https://cloud.weave.works/k8s/net?k8s-version=$(kubectl version | base64 | tr -d '\n')"```
 
 _Now flannel is installed! Make sure it is working by checking the node status again:_
 
