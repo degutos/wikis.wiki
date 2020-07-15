@@ -75,7 +75,7 @@ _This command should `return both a Client Version and a Server Version`._
 
 
 5. Join the two Kube worker nodes to the cluster.
-Copy the kubeadm join command that was printed by the kubeadm init command earlier, with the token and hash. 
+Copy the kubeadm join command that was printed by the kubeadm init command earlier, with the token and hash.
 `Run this command on both worker nodes`, but make sure you add sudo in front of it:
 ```
 sudo kubeadm join $some_ip:6443 --token $some_token --discovery-token-ca-cert-hash $some_hash
@@ -105,11 +105,14 @@ sudo sysctl -p
 ```
 
 
-7. Next, run this only on the Kube master node:
+7. Next, run this only on the Kube master node. This is a network plugin for the Cluster networking
 ```
-kubectl apply -f "https://cloud.weave.works/k8s/net?k8s-version=$(kubectl version | base64 | tr -d '\n')"```
+kubectl apply -f "https://cloud.weave.works/k8s/net?k8s-version=$(kubectl version | base64 | tr -d '\n')"
+```
 
-_Now flannel is installed! Make sure it is working by checking the node status again:_
+_Note: The above command is to install the Weave Pod network plugin_
+
+_Then check again your nodes if they are Ready_
 
 `kubectl get nodes`
 
@@ -217,7 +220,7 @@ Check the status of the application's pods:
 kubectl get pods -n robot-shop
 ```
 
-You should be able to reach the robot shop app from your browser using the Kube master node's public IP: 
+You should be able to reach the robot shop app from your browser using the Kube master node's public IP:
 ```
 http://$kube_master_public_ip:30080
 ```
