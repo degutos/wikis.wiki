@@ -5,7 +5,7 @@
 The ideia behind this github page is document the main `vim` commands. I will be improving the formatting and content of this file to deliver a better product to consult (notepad)
 
 
-
+```
 i insert
 I insert begining of the line
 a insert next caracter
@@ -71,3 +71,4 @@ n search the previously word NOTE
 
 :syntax on -> recognize file extension like .txt .sh. .py 
 
+```
