@@ -1,0 +1,14 @@
+# Ansible Beginner
+ 
+
+## Sample Inventory File
+
+This is an example of Inventory file with Linux/SSH and Windows connection, using user and password
+
+```
+web1 ansible_host=server1.company.com ansible_connection=ssh ansible_user=root ansible_ssh_pass=Password123!
+web2 ansible_host=server2.company.com ansible_connection=ssh ansible_user=root ansible_ssh_pass=Password123!
+web3 ansible_host=server3.company.com ansible_connection=ssh ansible_user=root ansible_ssh_pass=Password123!
+db1 ansible_host=server4.company.com ansible_connection=winrm ansible_user=administrator ansible_password=Password123!
+```
+
