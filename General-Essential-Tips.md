@@ -1,0 +1,43 @@
+# General Essential Tips 
+
+## fpaste
+
+- Copy some content from your Linux terminal and paste it into a the web for sharing purpose. This is a tool for fedora and centos family
+
+```
+[root@fedora36-template ~]# df -h | fpaste
+Uploading (0.6KiB)...
+https://paste.centos.org/view/0a2cfa51
+```
+
+The content will be available in that URL https://paste.centos.org/view/0a2cfa51
+
+
+```
+[root@fedora36-template ~]# top -b -n1 | fpaste
+Uploading (12.6KiB)...
+https://paste.centos.org/view/2389a47d
+```
+
+The content will be available for 24 hours as default
+
+_Check for `$ man fpaste` for more options_
+
+
+***
+
+
+
+## Using wl-copy and wl-paste
+
+
+```
+[root@fedora36-template ~]# sudo dnf install wl-clipboard
+
+$ cat /etc/hosts | wl-copy
+
+$ wl-paste 
+This will paste whatever content is in the CLIPBOARD
+```
+
+
