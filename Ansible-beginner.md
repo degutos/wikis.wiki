@@ -1,5 +1,20 @@
 # Ansible Beginner
+
+
+## Ansible essentials
+
+- Ansible works with SSH for Linux Hosts or Windows Poershell remoting for Windows
+- Ansible is agentless
+- Uses `/etc/ansible/hosts` as default inventory file
+- 
+
  
+## How to install Ansible
+
+```
+[root@ansible-controller ~]# dnf install ansible
+```
+
 
 ## Sample Inventory File
 
@@ -44,4 +59,44 @@ web_node3
 boston_nodes
 dallas_nodes
 ```
+
+## Some more Inventory parameters:
+
+```
+- ansible_connection - ssh/winrm/localhost
+- ansible_port - 22/5986
+- ansible_user - root/administrator
+- ansible_ssh_pass - Password
+```
+
+## Example creating new group all_servers
+
+```
+# Sample Inventory File
+
+# Web Servers
+web1 ansible_host=server1.company.com ansible_connection=ssh ansible_user=root ansible_ssh_pass=Password123!
+web2 ansible_host=server2.company.com ansible_connection=ssh ansible_user=root ansible_ssh_pass=Password123!
+web3 ansible_host=server3.company.com ansible_connection=ssh ansible_user=root ansible_ssh_pass=Password123!
+
+# Database Servers
+db1 ansible_host=server4.company.com ansible_connection=winrm ansible_user=administrator ansible_password=Password123!
+
+
+[web_servers]
+web1
+web2
+web3
+
+[db_servers]
+db1
+
+[all_servers:children]
+web_servers
+db_servers
+```
+
+
+
+
 
