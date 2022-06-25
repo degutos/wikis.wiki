@@ -246,3 +246,78 @@ localhost ansible_connection=localhost nameserver_ip=10.1.250.10 snmp_port=160-1
             command: 'echo "I work as a {{ title }}"'
 ```
 
+# Conditions and looping
+
+## Conditions
+
+Lets start the servers if the server `ansible_host` is iqual to db server
+
+Checking inventory file
+
+```
+# Sample Inventory File
+
+# Web Servers
+web1 ansible_host=server1.company.com ansible_connection=ssh ansible_user=root ansible_ssh_pass=Password123!
+web2 ansible_host=server2.company.com ansible_connection=ssh ansible_user=root ansible_ssh_pass=Password123!
+web3 ansible_host=server3.company.com ansible_connection=ssh ansible_user=root ansible_ssh_pass=Password123!
+
+# Database Servers
+db1 ansible_host=server4.company.com ansible_connection=winrm ansible_user=administrator ansible_ssh_pass=Password123!
+
+[web_servers]
+web1
+web2
+web3
+
+[db_servers]
+db1
+```
+
+Now setting condition - when
+
+```
+-
+    name: 'Execute a script on all web server nodes'
+    hosts: all_servers
+    tasks:
+        -
+            service: 'name=mysql state=started'
+            when: 'ansible_host == "server4.company.com"'
+```
+
+
+Lets use variable age and set condition to check age < 18 o print child, if age >=18 print adult
+
+```
+-
+    name: 'Am I an Adult or a Child?'
+    hosts: localhost
+    vars:
+        age: 25
+    tasks:
+        -
+            command: 'echo "I am a Child"'
+            when: 'age < 18'
+        -
+            command: 'echo "I am an Adult"'
+            when: 'age >=18'
+```
+
+
+## Conditional to capture output of a file and add the nameserver if that IP doesn't exist
+
+ps: the best way of doing this is using the module lineinfile
+
+```
+-
+    name: 'Add name server entry if not already entered'
+    hosts: localhost
+    tasks:
+        -
+            shell: 'cat /etc/resolv.conf'
+            register: command_output
+        -
+            shell: 'echo "nameserver 10.0.250.10" >> /etc/resolv.conf'
+            when: command_output.stdout.find('10.0.250.10') == -1
+```
