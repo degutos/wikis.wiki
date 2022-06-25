@@ -174,3 +174,75 @@ Another way to work with Service
                 group: developers
 
 ```
+
+
+# Ansible Variables
+
+## Adding a variable into inventory file
+
+```
+# Sample Inventory File
+
+localhost ansible_connection=localhost nameserver_ip=10.1.250.10
+```
+
+
+## Using variables in the playbook called nameserver_ip
+
+```
+-
+    name: 'Update nameserver entry into resolv.conf file on localhost'
+    hosts: localhost
+    tasks:
+        -
+            name: 'Update nameserver entry into resolv.conf file'
+            lineinfile:
+                path: /etc/resolv.conf
+                line: 'nameserver {{ nameserver_ip }}'
+
+```
+
+
+## Using variables with firewall snmp port 
+
+### Inventory file
+
+```
+# Sample Inventory File
+
+localhost ansible_connection=localhost nameserver_ip=10.1.250.10 snmp_port=160-161
+```
+
+### Using variable with firewall snmp port
+
+```
+        -
+            name: 'Disable SNMP Port'
+            firewalld:
+                port: '{{ snmp_port }}' 
+                permanent: true
+                state: disabled
+``` 
+
+
+## Using variables set at the play level and using it at the task level
+
+```-
+    name: 'Update nameserver entry into resolv.conf file on localhost'
+    hosts: localhost
+    vars:
+        car_model: 'BMW M3'
+        country_name: 'USA'
+        title: 'Systems Engineer'
+    tasks:
+        -
+            name: 'Print my car model'
+            command: 'echo "My car''s model is {{ car_model }}"'
+        -
+            name: 'Print my country'
+            command: 'echo "I live in the {{ country_name }}"'
+        -
+            name: 'Print my title'
+            command: 'echo "I work as a {{ title }}"'
+```
+
