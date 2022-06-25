@@ -321,3 +321,51 @@ ps: the best way of doing this is using the module lineinfile
             shell: 'echo "nameserver 10.0.250.10" >> /etc/resolv.conf'
             when: command_output.stdout.find('10.0.250.10') == -1
 ```
+
+
+## Using Variables and Loops (with_items) 
+
+```
+-
+    name: 'Print list of fruits'
+    hosts: localhost
+    vars:
+        fruits:
+            - Apple
+            - Banana
+            - Grapes
+            - Orange
+    tasks:
+        -
+            command: 'echo "{{ item }}"'
+            with_items:
+                "{{ fruits }}"
+```
+
+## Installing packages with loop (with_items) and variables 
+
+```
+-
+    name: 'Install required packages'
+    hosts: localhost
+    vars:
+        packages:
+            - httpd
+            - binutils
+            - glibc
+            - ksh
+            - libaio
+            - libXext
+            - gcc
+            - make
+            - sysstat
+            - unixODBC
+            - mongodb
+            - nodejs
+            - grunt
+    tasks:
+        -
+            yum: 'name={{ item }} state=present'
+            with_items:
+                "{{ packages }}"
+```
