@@ -97,6 +97,80 @@ db_servers
 ```
 
 
+# Working with Modules
+
+## Ansible Modules for scripts
+
+```
+-
+    name: 'Execute a script on all web server servers'
+    hosts: web_servers
+    tasks:
+        -
+            name: 'Execute a script on all web server servers'
+            script: /tmp/install_script.sh
+```
 
 
+## Ansible module for Services
+```
+-
+    name: 'Execute a script on all web server servers'
+    hosts: web_nodes
+    tasks:
+        -
+            name: 'Execute a script'
+            script: /tmp/install_script.sh
+        -
+            name: 'Start httpd service'
+            service: 'name=httpd state=started'
+```
 
+Another way to work with Service
+
+```
+        -
+            name: 'Start httpd service'
+            service: 
+                name: httpd 
+                state: started
+```
+
+## Ansible modules with Lineinfile - how to add a line in specific file
+
+```
+-
+    name: 'Execute a script on all web server nodes and start httpd service'
+    hosts: web_nodes
+    tasks:
+        -
+            name: 'Update entry into /etc/resolv.conf'
+            lineinfile:
+                path: /etc/resolv.conf
+                line: 'nameserver 10.1.250.10'
+        -
+            name: 'Execute a script'
+            script: /tmp/install_script.sh
+        -
+            name: 'Start httpd service'
+            service:
+                name: httpd
+                state: present
+
+```
+
+## Ansible module to add new user
+
+```
+-
+    name: 'Create new user'
+    hosts: web_nodes
+    tasks:
+        -
+            name: 'Create a new user'
+            user:
+                name: web_user
+                uid: 1040
+                group: developers
+
+```
