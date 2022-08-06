@@ -233,7 +233,7 @@ da6faa068fe1   hello-world   "/hello"   2 minutes ago    Exited (0) 2 minutes ag
 [vpcuser@andre-test-fra1-ago-rocky-vsi ~]$ docker container ls
 CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES
 [vpcuser@andre-test-fra1-ago-rocky-vsi ~]$
-
+```
 
 #### How to inspect a docker container
 
