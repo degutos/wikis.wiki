@@ -424,6 +424,163 @@ NAMESPACE : REPOSITORIO : TAG
 ```
 
 
+## Port binding
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker container run -d -p 8080:80 nginx
+c7b92d1f359454795376f9cbbf95eb002599d9a423865d320a1587aeb2e4f5fc
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$
+
+
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ curl http://localhost:8080
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+html { color-scheme: light dark; }
+body { width: 35em; margin: 0 auto;
+font-family: Tahoma, Verdana, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<h1>Welcome to nginx!</h1>
+<p>If you see this page, the nginx web server is successfully installed and
+working. Further configuration is required.</p>
+
+<p>For online documentation and support please refer to
+<a href="http://nginx.org/">nginx.org</a>.<br/>
+Commercial support is available at
+<a href="http://nginx.com/">nginx.com</a>.</p>
+
+<p><em>Thank you for using nginx.</em></p>
+</body>
+</html>
+```
+
+
+### Removing all container with force option
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker container rm -f $(docker container ls -aq)
+c7b92d1f3594
+72c591865442
+b2cae4b70a8d
+```
+
+
+
+### Creating postgres container
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker container run -d -p 5432:5432 -e POSTGRES_PASSWORD=Iniciativa1234  -e POSTGRES_DB=aula-iniciativa -e POSTGRES_USER=iniciativadevops postgres
+Unable to find image 'postgres:latest' locally
+latest: Pulling from library/postgres
+1efc276f4ff9: Already exists
+66c520df917d: Pull complete
+5b124e6748c9: Pull complete
+1a06bb042d01: Pull complete
+e3849c675ec5: Pull complete
+d3b2eaf1435b: Pull complete
+074399829dc9: Pull complete
+6feb085525d8: Pull complete
+02f61377c93d: Pull complete
+d639033f0429: Pull complete
+1a040507c35b: Pull complete
+aa2ec30a462d: Pull complete
+11209ef4fb4e: Pull complete
+Digest: sha256:9ceb24f8c5f15c053d973a3610866f473690875dc13eb3282b45302189321040
+Status: Downloaded newer image for postgres:latest
+11dc449f65155da3cdee10cec8f2505b47cbd7fe8f636a77377bddec2a920b3c
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$
+```
+
+### Building my own image
+
+```
+$ vim Dockerfile
+FROM ubuntu
+RUN apt update && apt install curl vim -y
+
+[vpcuser@andre-test-fra1-ago-rocky-vsi aula]$ docker build -t ubuntu-curl .
+Sending build context to Docker daemon  2.048kB
+Step 1/2 : FROM ubuntu
+ ---> df5de72bdb3b
+Step 2/2 : RUN apt update && apt install curl vim -y
+ ---> Running in 43b25991fe79
+...
+
+
+[vpcuser@andre-test-fra1-ago-rocky-vsi aula]$ docker image ls
+REPOSITORY               TAG       IMAGE ID       CREATED          SIZE
+ubuntu-curl              latest    4f04f2d29785   55 seconds ago   179MB
+
+
+### Renaming an image tag
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi aula]$ docker tag degutos/ubuntu-curl degutos/ubuntu-curl:v1
+[vpcuser@andre-test-fra1-ago-rocky-vsi aula]$ docker image ls
+REPOSITORY               TAG       IMAGE ID       CREATED          SIZE
+degutos/ubuntu-curl      latest    4f04f2d29785   12 minutes ago   179MB
+degutos/ubuntu-curl      v1        4f04f2d29785   12 minutes ago   179MB
+```
+
+### Connecting into docker hub authenticating to upload images
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi aula]$ docker login
+Login with your Docker ID to push and pull images from Docker Hub. If you don't have a Docker ID, head over to https://hub.docker.com to create one.
+Username: degutos
+Password:
+WARNING! Your password will be stored unencrypted in /home/vpcuser/.docker/config.json.
+Configure a credential helper to remove this warning. See
+https://docs.docker.com/engine/reference/commandline/login/#credentials-store
+
+Login Succeeded
+
+```
+
+
+### Uploading the image to docker hub
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi aula]$ docker push degutos/ubuntu-curl:v1
+The push refers to repository [docker.io/degutos/ubuntu-curl]
+88cb2368dcbe: Pushed
+629d9dbab5ed: Mounted from library/ubuntu
+v1: digest: sha256:b5c0ea967a642ff9fc8e12ec914979b8978caa9f43a1fb8151ce333b50b6de7d size: 741
+```
+
+Then we access https://hub.docker.com/repositories to confirm the new image is there
+
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi aula]$ docker push degutos/ubuntu-curl:latest
+The push refers to repository [docker.io/degutos/ubuntu-curl]
+88cb2368dcbe: Layer already exists
+629d9dbab5ed: Layer already exists
+latest: digest: sha256:b5c0ea967a642ff9fc8e12ec914979b8978caa9f43a1fb8151ce333b50b6de7d size: 741
+```
+
+
+### downloading the image and running a container
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi aula]$ docker container run -it degutos/ubuntu-curl:v1
+root@38221cf58882:/#
+root@38221cf58882:/# curl
+curl: try 'curl --help' or 'curl --manual' for more information
+```
+
+
+
+
+
+
+
+
+
 
 
 
