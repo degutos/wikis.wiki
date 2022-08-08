@@ -514,7 +514,7 @@ Step 2/2 : RUN apt update && apt install curl vim -y
 [vpcuser@andre-test-fra1-ago-rocky-vsi aula]$ docker image ls
 REPOSITORY               TAG       IMAGE ID       CREATED          SIZE
 ubuntu-curl              latest    4f04f2d29785   55 seconds ago   179MB
-
+```
 
 ### Renaming an image tag
 
