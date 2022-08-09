@@ -574,9 +574,86 @@ curl: try 'curl --help' or 'curl --manual' for more information
 ```
 
 
+### Removing all images downloaded
+
+```
+$ docker image prune
+```
 
 
+# Lab - Creating application with db using containers
 
+## Application rotten-potatoes in python
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ cat Dockerfile
+FROM python
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install -r requirements.txt
+COPY . /app
+CMD ["gunicorn" , "--bind" , "0.0.0.0:5000", "-c", "config.py", "app:app"]
+```
+
+## Running mongodb 
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker container run -d -p 27017:27017 -e MONGO_INITDB_ROOT_USERNAME=mongouser -e MONGO_INITDB_ROOT_PASSWORD=mongopwd mongo
+39dc348ebf5c77dc61e4271ad9186d7b0acd962308f155119b81dc8988edd0f6
+
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker container ls
+CONTAINER ID   IMAGE     COMMAND                  CREATED          STATUS          PORTS                                           NAMES
+39dc348ebf5c   mongo     "docker-entrypoint.s…"   32 seconds ago   Up 29 seconds   0.0.0.0:27017->27017/tcp, :::27017->27017/tcp   adoring_yonath
+```
+
+
+Note: with the below command we can inspect the container and see the iP address, although we should not use the container ip address to access the resource
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker container ls
+```
+
+
+## Creating a network
+
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker network create rotten-network
+ca8fe03dd2ac002554df16efaf84bf9d0f0bbdff8afa42c22a0377782a2829c9
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker network ls
+NETWORK ID     NAME             DRIVER    SCOPE
+22975de939fc   bridge           bridge    local
+3f5522eff4d3   host             host      local
+f38da720a5cf   none             null      local
+ca8fe03dd2ac   rotten-network   bridge    local
+```
+
+## Creating a DB with name and network recently created
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker container run -d -p 27017:27017 -e MONGO_INITDB_ROOT_USERNAME=mongouser -e MONGO_INITDB_ROOT_PASSWORD=mongopwd --name mongodb --network=rotten-network  mongo
+26242a6ae31865bebc6c39bdf45485daaf73b4671e02e6352375e033057b76ab
+
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker container ls
+CONTAINER ID   IMAGE     COMMAND                  CREATED          STATUS          PORTS                                           NAMES
+26242a6ae318   mongo     "docker-entrypoint.s…"   13 seconds ago   Up 10 seconds   0.0.0.0:27017->27017/tcp, :::27017->27017/tcp   mongodb
+```
+
+
+## Creating application container to access mongodb container
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker container run -d -p 5000:5000 -e MONGODB_HOST=mongodb -e MONGODB_USERNAME=mongouser -e MMONGODB_PASSWORD=mongopwd --network=rotten-network   degutos/rotten-potatos:v1
+df5afbbeddd89f71e872faa6afdd1ba73ecb0238c1426cef7fcff848462c9167
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker container ls
+CONTAINER ID   IMAGE                       COMMAND                  CREATED         STATUS         PORTS                                           NAMES
+df5afbbeddd8   degutos/rotten-potatos:v1   "gunicorn --bind 0.0…"   7 seconds ago   Up 4 seconds   0.0.0.0:5000->5000/tcp, :::5000->5000/tcp       admiring_euler
+26242a6ae318   mongo                       "docker-entrypoint.s…"   3 minutes ago   Up 3 minutes   0.0.0.0:27017->27017/tcp, :::27017->27017/tcp   mongodb
+
+```
+
+Realize that we are accessing the hostname called mongodb and using the same networking rotten-network
+
+
+Note: once the two containers are running we can open the browser and access the ip address on port 5000 which is he application port set on the container
 
 
 
