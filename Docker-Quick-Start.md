@@ -616,6 +616,7 @@ Note: with the below command we can inspect the container and see the iP address
 
 ## Creating a network
 
+```
 [vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker network create rotten-network
 ca8fe03dd2ac002554df16efaf84bf9d0f0bbdff8afa42c22a0377782a2829c9
 [vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker network ls
