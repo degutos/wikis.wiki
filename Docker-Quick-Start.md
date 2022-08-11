@@ -630,7 +630,7 @@ ca8fe03dd2ac   rotten-network   bridge    local
 ## Creating a DB with name and network recently created
 
 ```
-[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker container run -d -p 27017:27017 -e MONGO_INITDB_ROOT_USERNAME=mongouser -e MONGO_INITDB_ROOT_PASSWORD=mongopwd --name mongodb --network=rotten-network  mongo
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker container run -d -p 27017:27017 -e MONGO_INITDB_ROOT_USERNAME=mongouser -e MONGO_INITDB_ROOT_PASSWORD=mongopwd --name mongodb --network=rotten-network mongo
 26242a6ae31865bebc6c39bdf45485daaf73b4671e02e6352375e033057b76ab
 
 [vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker container ls
@@ -642,7 +642,7 @@ CONTAINER ID   IMAGE     COMMAND                  CREATED          STATUS       
 ## Creating application container to access mongodb container
 
 ```
-[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker container run -d -p 5000:5000 -e MONGODB_HOST=mongodb -e MONGODB_USERNAME=mongouser -e MMONGODB_PASSWORD=mongopwd --network=rotten-network   degutos/rotten-potatos:v1
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker container run -p 5000:5000 -e MONGODB_HOST=mongodb --network=rotten-network -e MONGODB_USERNAME=mongouser -e MONGODB_PASSWORD=mongopwd -d degutos/rotten-potatoes:v1
 df5afbbeddd89f71e872faa6afdd1ba73ecb0238c1426cef7fcff848462c9167
 [vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker container ls
 CONTAINER ID   IMAGE                       COMMAND                  CREATED         STATUS         PORTS                                           NAMES
