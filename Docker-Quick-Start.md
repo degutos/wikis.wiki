@@ -760,6 +760,137 @@ v1: digest: sha256:8836439f16f1eec39b7fbbc3ec70786e3946628d6ebba35dd6b3e2453e316
 
 
 
+# Docker Compose
+
+
+Docker compose is a file that create docker creating steps, it is not related to kubernetes or swarm.
+
+Lets say we want to create this scenario
+
+Docker volume create
+Docker network create
+Docker container run mongo
+Docker container run application
+
+Now we can use docker compose to do all these steps for us
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ vi docker-compose.yaml
+```
+
+Let check the content 
+```
+version: '3'
+
+networks:
+  rotten-potatoes:
+    driver: bridge
+
+volumes:
+  mongo-vol:
+
+services:
+  mongodb:
+    image: mongo
+    ports:
+      - 27017:27017
+    volumes:
+      - mongo-vol:/data/db
+    networks:
+      - rotten-potatoes
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: mongouser
+      MONGO_INITDB_ROOT_PASSWORD: mongopwd
+
+  web:
+    image: degutos/rotten-potatoes:v1
+    ports:
+      - 5000:5000
+    networks:
+      - rotten-potatoes
+    environment:
+      MONGODB_HOST: mongodb
+      MONGODB_USERNAME: mongouser
+      MONGODB_PASSWORD: mongopwd
+```
+
+
+
+
+Lets delete every container existent 
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker container rm -f $(docker container ls -aq)
+11b7cdfc7d49
+9f30c7111bd8
+301c22f3ddd5
+957299fa51f4
+```
+
+### Installing docker compose on rocky linux
+
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ dnf install -y curl
+Error: This command has to be run with superuser privileges (under the root user on most systems).
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ sudo dnf install -y curl
+Last metadata expiration check: 2:19:10 ago on Fri 12 Aug 2022 10:00:46 AM UTC.
+Package curl-7.61.1-22.el8_6.3.x86_64 is already installed.
+Dependencies resolved.
+Nothing to do.
+Complete!
+
+
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ sudo curl -L "https://github.com/docker/compose/releases/download/1.29.2/docker-compose-$(uname -s)-$(uname -m)" -o /usr/local/bin/docker-compose
+  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current
+                                 Dload  Upload   Total   Spent    Left  Speed
+  0     0    0     0    0     0      0      0 --:--:--  0:00:05 --:--:--     0
+100 12.1M  100 12.1M    0     0   746k      0  0:00:16  0:00:16 --:--:-- 2780k
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ sudo chmod +x /usr/local/bin/docker-compose
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$
+
+
+[vpcuser@andre-test-fra1-ago-rocky-vsi bin]$ docker-compose --version
+docker-compose version 1.29.2, build 5becea4c
+```
+
+
+### Running docker compose 
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker-compose up -d
+Creating network "src_rotten-potatoes" with driver "bridge"
+Creating volume "src_mongo-vol" with default driver
+Creating src_mongodb_1 ... done
+Creating src_web_1     ... done
+Attaching to src_web_1, src_mongodb_1
+```
+
+
+Lets kill all the resources created with docker compose
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker-compose down
+Stopping src_mongodb_1 ... done
+Stopping src_web_1     ... done
+Removing src_mongodb_1 ... done
+Removing src_web_1     ... done
+Removing network src_rotten-potatoes
+```
+
+Now we can run docker compose again and check container running again
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker-compose up -d
+Creating network "src_rotten-potatoes" with driver "bridge"
+Creating src_web_1     ... done
+Creating src_mongodb_1 ... done
+
+
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker container ls
+CONTAINER ID   IMAGE                        COMMAND                  CREATED          STATUS         PORTS                                           NAMES
+d932297eebfb   degutos/rotten-potatoes:v1   "gunicorn --bind 0.0…"   10 seconds ago   Up 5 seconds   0.0.0.0:5000->5000/tcp, :::5000->5000/tcp       src_web_1
+f832acc813be   mongo                        "docker-entrypoint.s…"   10 seconds ago   Up 5 seconds   0.0.0.0:27017->27017/tcp, :::27017->27017/tcp   src_mongodb_1
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$
+```
 
 
 
