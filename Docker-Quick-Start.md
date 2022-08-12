@@ -659,6 +659,105 @@ Note: once the two containers are running we can open the browser and access the
 
 
 
+## Persisting data creating a volume
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker container run -d -p 27017:27017 -e MONGO_INITDB_ROOT_USERNAME=mongouser -e MONGO_INITDB_ROOT_PASSWORD=mongopwd --name mongodb --network=rotten-network -v "$(pwd)/mongodb:/data/db"  mongo
+b89dd31c3f3d229390e723fdeb2a7bdbbed3912f12f8a1e3d37bd496c50ddd54
+```
+
+After that we can create the application container again to populate the DB again.
+
+
+## Deleting your DB container and recreating with persistent volume.
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker container rm -f b89dd31c3f3d
+b89dd31c3f3d
+
+
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker container run -d -p 27017:27017 -e MONGO_INITDB_ROOT_USERNAME=mongouser -e MONGO_INITDB_ROOT_PASSWORD=mongopwd --name mongodb --network=rotten-network -v "$(pwd)/mongodb:/data/db"  mongo
+e66f92d5d8f2991a7016ac4a433dda02781ba11cff871f16a6d02e2ab4c1b4fd
+```
+
+
+
+## Creating a volume
+
+This is the better approach to use in container. Instead of doing a bind of volume like the previously example we can create a volume. Before that we will remove the old DB directory
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ sudo rm -rf mongodb
+```
+
+Now we create a new volume
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker volume create mongo-vol
+mongo-vol
+```
+
+
+### Creating a container with the volume created
+
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker container run -d -p 27017:27017 -e MONGO_INITDB_ROOT_USERNAME=mongouser -e MONGO_INITDB_ROOT_PASSWORD=mongopwd --name mongodb --network=rotten-network -v "mongo-vol:/data/db" mongo
+9f30c7111bd8c36e04d236593483d27040848dff8e68aaf27b74cf1b3ec90eae
+
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker ps
+CONTAINER ID   IMAGE     COMMAND                  CREATED          STATUS          PORTS                                           NAMES
+9f30c7111bd8   mongo     "docker-entrypoint.s…"   22 seconds ago   Up 20 seconds   0.0.0.0:27017->27017/tcp, :::27017->27017/tcp   mongodb
+```
+
+Now we also recreate the application container to populate db again
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker container run -p 5000:5000 -e MONGODB_HOST=mongodb --network=rotten-network -e MONGODB_USERNAME=mongouser -e MONGODB_PASSWORD=mongopwd -d degutos/rotten-potatoes:v1
+11b7cdfc7d49cbfaf7a7753e88183eb8ddf104844d87f1dba4cc069715f9bb3a
+```
+
+Now we don't see the volume dir created under the directory and it is actually been controlled by the docker engine
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ ls
+app.py  config.py  Dockerfile  middleware.py  models  mongodb.py  movies.yaml  requirements.txt  static  templates
+```
+
+
+## Sending an image to repository in docker hub
+
+First think you will to need to authenticate with your Docker Hub credentials and then use the docker push to upload your image
+
+```
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker login
+Authenticating with existing credentials...
+WARNING! Your password will be stored unencrypted in /home/vpcuser/.docker/config.json.
+Configure a credential helper to remove this warning. See
+https://docs.docker.com/engine/reference/commandline/login/#credentials-store
+
+Login Succeeded
+
+
+[vpcuser@andre-test-fra1-ago-rocky-vsi src]$ docker push degutos/rotten-potatoes:v1
+The push refers to repository [docker.io/degutos/rotten-potatoes]
+65029c03d3fa: Pushed
+de4b288f9fe8: Pushed
+8b710e43122a: Pushed
+c4ba78e3d563: Pushed
+4774404eb2a2: Mounted from library/python
+e6d24c64fbaa: Mounted from library/python
+97ee99dde19f: Mounted from library/python
+2143381c9922: Mounted from library/python
+12228ba7a3b1: Mounted from library/python
+9b55156abf26: Mounted from library/python
+293d5db30c9f: Mounted from library/python
+03127cdb479b: Mounted from library/python
+9c742cd6c7a5: Mounted from library/python
+v1: digest: sha256:8836439f16f1eec39b7fbbc3ec70786e3946628d6ebba35dd6b3e2453e31651a size: 3056
+```
+
+
 
 
 
