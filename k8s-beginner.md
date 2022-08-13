@@ -41,5 +41,20 @@ This is a training I am doing on the youtube on https://www.youtube.com/watch?v=
 - It can be a volume local on the host or remote in another host or even on the cloud.
 - k8s doesn't manage data persistence 
 
+## Deployment
+
+- Imagine if you application dies, you will have a downtime. 
+- Deployment can garantee that we have another similar pod running
+- Service has two advantages: permanent IP and LoadBalancer 
+- We usually don't create pods, we create deployments and specify how many instances of pod we want running. 
+- We can also scale up and scale down the amount of instances of pod runing 
+- Deployments are not usufull for dbases since we don't want 02 instances of db running same database and having inconsitency between those
+
+## Statefulset for stateful databases or stateful apps 
+
+- It is another kube component the allow us to work with more than one intance of database. We can not use deployment for database pods 
+- It allows you to replicate your instance, scale up and down but also to sincronize data between those instances
+- It is not easy as deployment. Sometimes we recomend to use DB outside of kubernetes cluster 
+
 
 
