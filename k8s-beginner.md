@@ -57,4 +57,8 @@ This is a training I am doing on the youtube on https://www.youtube.com/watch?v=
 - It is not easy as deployment. Sometimes we recomend to use DB outside of kubernetes cluster 
 
 
+## Worker node 
 
+- Each worker node runs many pods
+- Every worker node has a container runtime installed on it 
+- Kubelet interacts with both, container and node
