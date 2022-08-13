@@ -62,3 +62,451 @@ This is a training I am doing on the youtube on https://www.youtube.com/watch?v=
 - Each worker node runs many pods
 - Every worker node has a container runtime installed on it 
 - Kubelet interacts with both, container and node
+- Kube proxy is the other kube resource required to run on every worker
+
+
+## Master node
+
+- It runs the API server for the kube cluster
+- Scheduler is another Kube resource present on master
+- Controller manager is responsible to check from time to time if any pod has died and tries recover the cluster state asap, CM send request to scheduler who check the availiabilty to spin up a pod on free worker node 
+- ETCD is responsible for store all the configuration of the cluster.
+- Usually master may have at least two master node on your cluster
+
+
+
+
+## Minikube
+
+Follow this process to install minikube on your laptop:
+https://minikube.sigs.k8s.io/docs/start/
+
+
+
+After installation we can check kubectl command
+
+```
+deguto@degutos:~$ kubectl get nodes
+NAME       STATUS   ROLES           AGE     VERSION
+minikube   Ready    control-plane   8m14s   v1.24.3
+```
+
+
+Check Kubectl version
+
+```
+deguto@degutos:~/git/wikis.wiki$ kubectl version
+WARNING: This version information is deprecated and will be replaced with the output from kubectl version --short.  Use --output=yaml|json to get the full version.
+Client Version: version.Info{Major:"1", Minor:"24", GitVersion:"v1.24.3", GitCommit:"aef86a93758dc3cb2c658dd9657ab4ad4afc21cb", GitTreeState:"clean", BuildDate:"2022-07-13T14:30:46Z", GoVersion:"go1.18.3", Compiler:"gc", Platform:"linux/amd64"}
+Kustomize Version: v4.5.4
+Server Version: version.Info{Major:"1", Minor:"24", GitVersion:"v1.24.3", GitCommit:"aef86a93758dc3cb2c658dd9657ab4ad4afc21cb", GitTreeState:"clean", BuildDate:"2022-07-13T14:23:26Z", GoVersion:"go1.18.3", Compiler:"gc", Platform:"linux/amd64"}
+```
+
+
+## Basic kubectl commands
+
+
+List nodes
+
+```
+deguto@degutos:~/git/wikis.wiki$ kubectl get no
+NAME       STATUS   ROLES           AGE   VERSION
+minikube   Ready    control-plane   15m   v1.24.3
+```
+
+List Services
+
+```
+deguto@degutos:~/git/wikis.wiki$ kubectl get services
+NAME         TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)   AGE
+kubernetes   ClusterIP   10.96.0.1    <none>        443/TCP   16m
+```
+
+### Creating our first deployment
+
+```
+deguto@degutos:~/git/wikis.wiki$ kubectl create deployment nginx-deployment --image=nginx
+deployment.apps/nginx-deployment created
+
+deguto@degutos:~/git/wikis.wiki$ kubectl get deployment
+NAME               READY   UP-TO-DATE   AVAILABLE   AGE
+nginx-deployment   1/1     1            1           23s
+
+deguto@degutos:~/git/wikis.wiki$ kubectl get po
+NAME                                READY   STATUS    RESTARTS   AGE
+nginx-deployment-85c6d5f6dd-zpzhp   1/1     Running   0          30s
+```
+
+Now we can list all the resources in the cluster
+
+```
+deguto@degutos:~/git/wikis.wiki$ kubectl get all
+NAME                                    READY   STATUS    RESTARTS   AGE
+pod/nginx-deployment-85c6d5f6dd-zpzhp   1/1     Running   0          2m4s
+
+NAME                 TYPE        CLUSTER-IP   EXTERNAL-IP   PORT(S)   AGE
+service/kubernetes   ClusterIP   10.96.0.1    <none>        443/TCP   20m
+
+NAME                               READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/nginx-deployment   1/1     1            1           2m4s
+
+NAME                                          DESIRED   CURRENT   READY   AGE
+replicaset.apps/nginx-deployment-85c6d5f6dd   1         1         1       2m4s
+```
+
+As we can see we have a resource called replicaset
+
+```
+deguto@degutos:~/git/wikis.wiki$ kubectl get replicaset
+NAME                          DESIRED   CURRENT   READY   AGE
+nginx-deployment-85c6d5f6dd   1         1         1       4m3s
+```
+
+Replica set is created automatically when we create a deployment. Replicaset has a function of monitor the amount of replicas and spin up a new pod when it dies
+
+Lets edit our deployment recently created
+
+```
+deguto@degutos:~/git/wikis.wiki$ kubectl edit deployment nginx-deployment
+deployment.apps/nginx-deployment edited
+```
+
+In the above example we set nginx image to 1.22
+
+```
+deguto@degutos:~/git/wikis.wiki$ kubectl describe deployment nginx-deployment
+Name:                   nginx-deployment
+Namespace:              default
+CreationTimestamp:      Sat, 13 Aug 2022 19:43:25 +0100
+Labels:                 app=nginx-deployment
+Annotations:            deployment.kubernetes.io/revision: 2
+Selector:               app=nginx-deployment
+Replicas:               1 desired | 1 updated | 1 total | 1 available | 0 unavailable
+StrategyType:           RollingUpdate
+MinReadySeconds:        0
+RollingUpdateStrategy:  25% max unavailable, 25% max surge
+Pod Template:
+  Labels:  app=nginx-deployment
+  Containers:
+   nginx:
+    Image:        nginx:1.22
+    Port:         <none>
+    Host Port:    <none>
+    Environment:  <none>
+    Mounts:       <none>
+  Volumes:        <none>
+Conditions:
+  Type           Status  Reason
+  ----           ------  ------
+  Available      True    MinimumReplicasAvailable
+  Progressing    True    NewReplicaSetAvailable
+OldReplicaSets:  <none>
+NewReplicaSet:   nginx-deployment-fd8cdd6ff (1/1 replicas created)
+Events:
+  Type    Reason             Age   From                   Message
+  ----    ------             ----  ----                   -------
+  Normal  ScalingReplicaSet  22m   deployment-controller  Scaled up replica set nginx-deployment-85c6d5f6dd to 1
+  Normal  ScalingReplicaSet  82s   deployment-controller  Scaled up replica set nginx-deployment-fd8cdd6ff to 1
+  Normal  ScalingReplicaSet  69s   deployment-controller  Scaled down replica set nginx-deployment-85c6d5f6dd to 0
+  ```
+
+Lets list our pod and see it was recently recreated
+
+```
+deguto@degutos:~/git/wikis.wiki$ kubectl get po
+NAME                               READY   STATUS    RESTARTS   AGE
+nginx-deployment-fd8cdd6ff-592g5   1/1     Running   0          3m3s
+```
+
+As we see the replicaset was created another one, and the old one has number of 0
+
+```
+deguto@degutos:~/git/wikis.wiki$ kubectl get replicaset
+NAME                          DESIRED   CURRENT   READY   AGE
+nginx-deployment-85c6d5f6dd   0         0         0       25m
+nginx-deployment-fd8cdd6ff    1         1         1       4m34s
+```
+
+### Checking logs
+
+```
+deguto@degutos:~/git/wikis.wiki$ kubectl logs nginx-deployment-fd8cdd6ff-592g5
+/docker-entrypoint.sh: /docker-entrypoint.d/ is not empty, will attempt to perform configuration
+/docker-entrypoint.sh: Looking for shell scripts in /docker-entrypoint.d/
+/docker-entrypoint.sh: Launching /docker-entrypoint.d/10-listen-on-ipv6-by-default.sh
+10-listen-on-ipv6-by-default.sh: info: Getting the checksum of /etc/nginx/conf.d/default.conf
+10-listen-on-ipv6-by-default.sh: info: Enabled listen on IPv6 in /etc/nginx/conf.d/default.conf
+/docker-entrypoint.sh: Launching /docker-entrypoint.d/20-envsubst-on-templates.sh
+/docker-entrypoint.sh: Launching /docker-entrypoint.d/30-tune-worker-processes.sh
+/docker-entrypoint.sh: Configuration complete; ready for start up
+2022/08/13 19:05:00 [notice] 1#1: using the "epoll" event method
+2022/08/13 19:05:00 [notice] 1#1: nginx/1.22.0
+2022/08/13 19:05:00 [notice] 1#1: built by gcc 10.2.1 20210110 (Debian 10.2.1-6) 
+2022/08/13 19:05:00 [notice] 1#1: OS: Linux 5.10.57
+2022/08/13 19:05:00 [notice] 1#1: getrlimit(RLIMIT_NOFILE): 1048576:1048576
+2022/08/13 19:05:00 [notice] 1#1: start worker processes
+2022/08/13 19:05:00 [notice] 1#1: start worker process 31
+```
+
+
+### Accessing inside of a pod/container
+
+```
+deguto@degutos:~/git/wikis.wiki$ kubectl exec -it nginx-deployment-fd8cdd6ff-592g5 -- /bin/bash
+root@nginx-deployment-fd8cdd6ff-592g5:/# 
+```
+
+lets created another pod
+
+```
+deguto@degutos:~/git/wikis.wiki$ kubectl create deployment mongo-depl --image=mongo
+deployment.apps/mongo-depl created
+```
+
+lets confirming the new pod is running 
+
+```
+deguto@degutos:~/git/wikis.wiki$ kubectl get po
+NAME                               READY   STATUS    RESTARTS   AGE
+mongo-depl-85dcbc595b-869q7        1/1     Running   0          56s
+nginx-deployment-fd8cdd6ff-592g5   1/1     Running   0          22m
+```
+
+let's get into the new pod also
+
+```
+deguto@degutos:~/git/wikis.wiki$ kubectl exec -it mongo-depl-85dcbc595b-869q7 -- bin/bash
+root@mongo-depl-85dcbc595b-869q7:/# 
+```
+
+### Deleting a Deployment
+
+```
+deguto@degutos:~/git/wikis.wiki$ kubectl delete deployment mongo-depl
+deployment.apps "mongo-depl" deleted
+
+
+deguto@degutos:~/git/wikis.wiki$ kubectl get deployment
+NAME               READY   UP-TO-DATE   AVAILABLE   AGE
+nginx-deployment   1/1     1            1           48m
+```
+
+and also
+
+```
+deguto@degutos:~/git/wikis.wiki$ kubectl delete deployment nginx-deployment
+deployment.apps "nginx-deployment" deleted
+```
+
+
+### Creating a deployment yaml file
+
+
+Lets check the yaml content 
+
+```
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+  labels:
+    app: nginx
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.16
+        ports:
+        - containerPort: 8080
+```
+
+
+Lets run the apply command
+
+```
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml$ kubectl apply -f nginx-deployment.yaml 
+deployment.apps/nginx-deployment created
+```
+
+Lets display the pod recently created
+
+```
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml$ kubectl get pods
+NAME                                READY   STATUS    RESTARTS   AGE
+nginx-deployment-6986574f5f-lhcdf   1/1     Running   0          117s
+nginx-deployment-6986574f5f-z6pff   1/1     Running   0          117s
+```
+
+
+### Creating a deployment and service
+
+```
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml$ cat nginx-service.yaml apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-service
+spec:
+  selector:
+    app: nginx
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8080
+
+```
+
+Lets now create the deployment and the service
+
+```
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml$ kubectl apply -f nginx-deployment.yaml 
+deployment.apps/nginx-deployment created
+
+
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml$ kubectl apply -f nginx-service.yaml 
+service/nginx-service created
+```
+
+Lets check what we have just created
+
+```
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml$ kubectl get po
+NAME                                READY   STATUS    RESTARTS   AGE
+nginx-deployment-6986574f5f-dc4pm   1/1     Running   0          67s
+nginx-deployment-6986574f5f-pp798   1/1     Running   0          67s
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml$ kubectl get service
+NAME            TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
+kubernetes      ClusterIP   10.96.0.1      <none>        443/TCP   115m
+nginx-service   ClusterIP   10.101.36.55   <none>        80/TCP    60s
+```
+
+Lets see what the service has
+
+```
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml$ kubectl describe service nginx-service
+Name:              nginx-service
+Namespace:         default
+Labels:            <none>
+Annotations:       <none>
+Selector:          app=nginx
+Type:              ClusterIP
+IP Family Policy:  SingleStack
+IP Families:       IPv4
+IP:                10.101.36.55
+IPs:               10.101.36.55
+Port:              <unset>  80/TCP
+TargetPort:        8080/TCP
+Endpoints:         172.17.0.5:8080,172.17.0.6:8080
+Session Affinity:  None
+Events:            <none>
+```
+
+Realize that we have two endpoints which are our pods IP 
+
+```
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml$ kubectl get po -o wide NAME                                READY   STATUS    RESTARTS   AGE     IP           NODE       NOMINATED NODE   READINESS GATES
+nginx-deployment-6986574f5f-dc4pm   1/1     Running   0          3m23s   172.17.0.6   minikube   <none>           <none>
+nginx-deployment-6986574f5f-pp798   1/1     Running   0          3m23s   172.17.0.5   minikube   <none>           <none>
+```
+
+
+
+Lets create our yaml file from the deployment that already exists
+
+```
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml$ kubectl get deployment nginx-deployment -o yaml > nginx-deployment-result.yaml
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml$ ls
+nginx-deployment-result.yaml  nginx-deployment.yaml  nginx-service.yaml
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml$ cat nginx-deployment-result.yaml 
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  annotations:
+    deployment.kubernetes.io/revision: "1"
+    kubectl.kubernetes.io/last-applied-configuration: |
+      {"apiVersion":"apps/v1","kind":"Deployment","metadata":{"annotations":{},"labels":{"app":"nginx"},"name":"nginx-deployment","namespace":"default"},"spec":{"replicas":2,"selector":{"matchLabels":{"app":"nginx"}},"template":{"metadata":{"labels":{"app":"nginx"}},"spec":{"containers":[{"image":"nginx:1.16","name":"nginx","ports":[{"containerPort":8080}]}]}}}}
+  creationTimestamp: "2022-08-13T20:19:13Z"
+  generation: 1
+  labels:
+    app: nginx
+  name: nginx-deployment
+  namespace: default
+  resourceVersion: "5369"
+  uid: f09ae13f-a99c-4166-89cf-44a867844d1d
+spec:
+  progressDeadlineSeconds: 600
+  replicas: 2
+  revisionHistoryLimit: 10
+  selector:
+    matchLabels:
+      app: nginx
+  strategy:
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%
+    type: RollingUpdate
+  template:
+    metadata:
+      creationTimestamp: null
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - image: nginx:1.16
+        imagePullPolicy: IfNotPresent
+        name: nginx
+        ports:
+        - containerPort: 8080
+          protocol: TCP
+        resources: {}
+        terminationMessagePath: /dev/termination-log
+        terminationMessagePolicy: File
+      dnsPolicy: ClusterFirst
+      restartPolicy: Always
+      schedulerName: default-scheduler
+      securityContext: {}
+      terminationGracePeriodSeconds: 30
+status:
+  availableReplicas: 2
+  conditions:
+  - lastTransitionTime: "2022-08-13T20:19:18Z"
+    lastUpdateTime: "2022-08-13T20:19:18Z"
+    message: Deployment has minimum availability.
+    reason: MinimumReplicasAvailable
+    status: "True"
+    type: Available
+  - lastTransitionTime: "2022-08-13T20:19:13Z"
+    lastUpdateTime: "2022-08-13T20:19:18Z"
+    message: ReplicaSet "nginx-deployment-6986574f5f" has successfully progressed.
+    reason: NewReplicaSetAvailable
+    status: "True"
+    type: Progressing
+  observedGeneration: 1
+  readyReplicas: 2
+  replicas: 2
+  updatedReplicas: 2
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml$ 
+```
+
+Next step is the Lab with mongo-express and mongodb on video 1:16:27
+
+
+
+
+
+
+
+
+
+
+
+
+
+
