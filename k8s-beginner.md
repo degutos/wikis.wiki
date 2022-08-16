@@ -500,8 +500,380 @@ Next step is the Lab with mongo-express and mongodb on video 1:16:27
 
 
 
+# Lab Demo Project - MongoDB and MongoExpress
+
+In this scenario we will create two deployments for mongodb and mongoexpress application to connect to mongodb. 
+
+We will use Secrets and ConfigMap to store DB user and password and also DB URL
+
+### Creating secret 
+
+To create a secret we need to base64 encode with the following command:
+
+```
+deguto@degutos:~/git/wikis.wiki$ echo -n 'username' | base64
+dXNlcm5hbWU=
+deguto@degutos:~/git/wikis.wiki$ echo -n 'password' | base64
+cGFzc3dvcmQ=
+deguto@degutos:~/git/wikis.wiki$ 
+```
+
+Then we create our secret file with those secret base64 encoded word 
+
+```
+apiVersion: v1
+kind: Secret
+metadata:
+    name: mongodb-secret
+type: Opaque
+data:
+    mongo-root-username: dXNlcm5hbWU=
+    mongo-root-password: cGFzc3dvcmQ=
+```
 
 
+
+
+Then we should run the kubectl apply command to get the secret created before we create the proper deployment. 
+
+```
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml/demo-lab-proj$ kubectl apply -f mongo-secret.yaml 
+secret/mongodb-secret created
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml/demo-lab-proj$ kubectl get secret
+NAME             TYPE     DATA   AGE
+mongodb-secret   Opaque   2      10s
+```
+
+
+Now we create our mongodb deployment file
+
+```
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongodb-deployment
+  labels:
+    app: mongodb
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongodb
+  template:
+    metadata:
+      labels:
+        app: mongodb
+    spec:
+      containers:
+      - name: mongodb
+        image: mongo
+        ports:
+        - containerPort: 27017
+        env:
+        - name: MONGO_INITDB_ROOT_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: mongodb-secret
+              key: mongo-root-username 
+        - name: MONGO_INITDB_ROOT_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mongodb-secret
+              key: mongo-root-password 
+```
+
+
+We save the yaml file and then we run the apply
+
+```
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml/demo-lab-proj$ kubectl apply -f mongodb.yaml 
+deployment.apps/mongodb-deployment created
+```
+
+Now we check all resources created
+
+```
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml/demo-lab-proj$ kubectl get all
+NAME                                      READY   STATUS    RESTARTS   AGE
+pod/mongodb-deployment-67dcfb9c9f-5d557   1/1     Running   0          8m13s
+
+NAME                    TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
+service/kubernetes      ClusterIP   10.96.0.1      <none>        443/TCP   47h
+service/nginx-service   ClusterIP   10.101.36.55   <none>        80/TCP    45h
+
+NAME                                 READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/mongodb-deployment   1/1     1            1           8m13s
+
+NAME                                            DESIRED   CURRENT   READY   AGE
+replicaset.apps/mongodb-deployment-67dcfb9c9f   1         1         1       8m13s
+```
+
+
+Now we can create the mongodb service in the same yaml file we run 
+
+```
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongodb-deployment
+  labels:
+    app: mongodb
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongodb
+  template:
+    metadata:
+      labels:
+        app: mongodb
+    spec:
+      containers:
+      - name: mongodb
+        image: mongo
+        ports:
+        - containerPort: 27017
+        env:
+        - name: MONGO_INITDB_ROOT_USERNAME
+          valueFrom:
+            secretKeyRef:
+              name: mongodb-secret
+              key: mongo-root-username
+        - name: MONGO_INITDB_ROOT_PASSWORD
+          valueFrom: 
+            secretKeyRef:
+              name: mongodb-secret
+              key: mongo-root-password
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb-service
+spec:
+  selector:
+    app: mongodb
+  ports:
+    - protocol: TCP
+      port: 27017
+      targetPort: 27017
+
+```
+
+
+Now we run the apply command again 
+
+```
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml/demo-lab-proj$ kubectl apply -f mongodb.yaml 
+deployment.apps/mongodb-deployment unchanged
+service/mongodb-service created
+```
+
+Now we check if the service is running 
+
+```
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml/demo-lab-proj$ kubectl get service
+NAME              TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)     AGE
+kubernetes        ClusterIP   10.96.0.1       <none>        443/TCP     47h
+mongodb-service   ClusterIP   10.101.52.186   <none>        27017/TCP   8m45s
+```
+
+Lets check now the service endpoint and the pod IP
+
+```
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml/demo-lab-proj$ kubectl describe svc mongodb-service | grep Endpoint
+Endpoints:         172.17.0.7:27017
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml/demo-lab-proj$ kubectl get pods mongodb-deployment-67dcfb9c9f-5d557  -o wide
+NAME                                  READY   STATUS    RESTARTS   AGE   IP           NODE       NOMINATED NODE   READINESS GATES
+mongodb-deployment-67dcfb9c9f-5d557   1/1     Running   0          26m   172.17.0.7   minikube   <none>           <none>
+```
+
+
+## Creating our ConfigMap
+
+```
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mongodb-configmap
+data:
+  database_url: mongodb-service
+```
+
+Now we run the apply to create the configmap
+
+```
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml/demo-lab-proj$ kubectl apply -f mongodb-configmap.yaml 
+configmap/mongodb-configmap created
+```
+
+## Mongo Express
+
+Once we created the configmap with variables now we can create our mongo-express deployment
+
+```
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongo-express
+  labels:
+    app: mongo-express
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongo-express
+  template:
+    metadata:
+      labels:
+        app: mongo-express
+    spec:
+      containers:
+      - name: mongo-express
+        image: mongo-express
+        ports:
+        - containerPort: 8081
+        env:
+        - name: ME_CONFIG_MONGODB_ADMINUSERNAME 
+          valueFrom:
+            secretKeyRef:
+              name: mongodb-secret
+              key: mongo-root-username 
+        - name: ME_CONFIG_MONGODB_ADMINPASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mongodb-secret
+              key: mongo-root-password
+        - name: ME_CONFIG_MONGODB_SERVER
+          valueFrom:
+            configMapKeyRef:
+              name: mongodb-configmap
+              key: mongo_url 
+
+```
+
+Lets create now our mongo-express
+
+```
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml/demo-lab-proj$ kubectl apply -f mongo-express.yaml 
+deployment.apps/mongo-express created
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml/demo-lab-proj$ 
+```
+
+Now we inspect the all the resources
+
+```
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml/demo-lab-proj$ kubectl get all
+NAME                                      READY   STATUS    RESTARTS   AGE
+pod/mongo-express-98c6ff4b4-9947z         1/1     Running   0          10s
+pod/mongodb-deployment-67dcfb9c9f-5d557   1/1     Running   0          113m
+
+NAME                      TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)     AGE
+service/kubernetes        ClusterIP   10.96.0.1       <none>        443/TCP     2d1h
+service/mongodb-service   ClusterIP   10.101.52.186   <none>        27017/TCP   98m
+
+NAME                                 READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/mongo-express        1/1     1            1           3m42s
+deployment.apps/mongodb-deployment   1/1     1            1           113m
+
+NAME                                            DESIRED   CURRENT   READY   AGE
+replicaset.apps/mongo-express-56c9c4f6f7        0         0         0       3m42s
+replicaset.apps/mongo-express-98c6ff4b4         1         1         1       11s
+replicaset.apps/mongodb-deployment-67dcfb9c9f   1         1         1       113m
+```
+
+Now we create the service for mongo-express pod
+
+```
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongo-express
+  labels:
+    app: mongo-express
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongo-express
+  template:
+    metadata:
+      labels:
+        app: mongo-express
+    spec:
+      containers:
+      - name: mongo-express
+        image: mongo-express
+        ports:
+        - containerPort: 8081
+        env:
+        - name: ME_CONFIG_MONGODB_ADMINUSERNAME 
+          valueFrom:
+            secretKeyRef:
+              name: mongodb-secret
+              key: mongo-root-username 
+        - name: ME_CONFIG_MONGODB_ADMINPASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: mongodb-secret
+              key: mongo-root-password
+        - name: ME_CONFIG_MONGODB_SERVER
+          valueFrom:
+            configMapKeyRef:
+              name: mongodb-configmap
+              key: database_url
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongo-express-service
+spec:
+  selector:
+    app: mongo-express
+  type: LoadBalancer  
+  ports:
+    - protocol: TCP
+      port: 8081
+      targetPort: 8081
+      nodePort: 30000
+```
+
+
+
+
+
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml/demo-lab-proj$ kubectl apply -f mongodb.yaml 
+deployment.apps/mongodb-deployment configured
+service/mongodb-service unchanged
+
+
+
+## Creating service for minikube
+
+Realize that after creating our service for mongo express we have External-ip as pending
+
+  ```
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml/demo-lab-proj$ kubectl get service
+NAME                    TYPE           CLUSTER-IP      EXTERNAL-IP   PORT(S)          AGE
+kubernetes              ClusterIP      10.96.0.1       <none>        443/TCP          3d1h
+mongo-express-service   LoadBalancer   10.108.29.225   <pending>     8081:30000/TCP   90m
+mongodb-service         ClusterIP      10.101.52.186   <none>        27017/TCP        26h
+```
+
+
+Now we create the minikube service that will be enabling the service outside of the minikube application
+
+```
+deguto@degutos:~/git/wikis.wiki/k8s-beginer-yaml/demo-lab-proj$ minikube service mongo-express-service
+|-----------|-----------------------|-------------|-----------------------------|
+| NAMESPACE |         NAME          | TARGET PORT |             URL             |
+|-----------|-----------------------|-------------|-----------------------------|
+| default   | mongo-express-service |        8081 | http://192.168.39.168:30000 |
+|-----------|-----------------------|-------------|-----------------------------|
+🎉  Opening service default/mongo-express-service in default browser...
+```
+
+Note: using  image: mongo:3.6.20
 
 
 
