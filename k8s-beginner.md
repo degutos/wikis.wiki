@@ -877,8 +877,109 @@ Note: using  image: mongo:3.6.20
 
 
 
+# Namespaces
+
+- Organise resources in namespaces
+- Virtual cluster inside of a cluster
+- 4 Namespaces per Default
 
 
+```
+degutos@pop-os:~/git/wikis.wiki$ kubectl get ns
+NAME              STATUS   AGE
+default           Active   22h
+kube-node-lease   Active   22h
+kube-public       Active   22h
+kube-system       Active   22h
+```
 
+
+- Most of resources can not be accessed from another namespace. Each NS must have its own ConfigMap and Secret.
+- If you have ConfigMap in NS-1 appointing to a resource you can not use this ConfigMap in NS-2 which will need to have its own ConfigMap
+- Some resources can NOT be created within a Namespace. Ex. Volume and Node they are out of the Namespace
+
+
+## Namespace use cases
+
+1. Structure your components like separating DEV, Test, Staging, Production, Database, monitoring, Elastic Stack, Nginx-ingress ...
+
+2. Avoid conflicts between teams, imagine two teams decide create two different deployments with the same name my-app deployment. Once resource will destroy the other one.
+
+3. Share services between different environments. Ex. when we have staging and production namespace, we could also have Elastic Stack and Nginx-ingress namespaces. We could also use Production Blue and Production green, two levels of maturety for production
+
+4. Access and Resource Limition. We can give access to a team to access only on namespace. We can also limit cpu, ram storage per NS
+
+
+## Creating a namespace
+
+```
+degutos@pop-os:~/git/wikis.wiki$ kubectl create ns my-namespace
+namespace/my-namespace created
+
+degutos@pop-os:~/git/wikis.wiki$ kubectl get ns
+NAME              STATUS   AGE
+default           Active   22h
+kube-node-lease   Active   22h
+kube-public       Active   22h
+kube-system       Active   22h
+my-namespace      Active   5s
+```
+
+
+# Ingress 
+
+
+Ingress is another layer to expose our service outside. 
+External service expose our service through external IP and port over 30000, but to a end product this is not what we want. We want to have some domain name and https secure protocol. For that we can use Ingress 
+
+Ingress will receive customer request (from outside world) and send the request to the our `INTERNAL` service exposed for the pod. Eventually the external service will send the request to the pod internally
+
+```
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: name
+  annotations:
+    kubernetes.io/ingress.class: "nginx"
+spec:
+  rules:
+    - host: app.com
+      http:
+        paths:
+          - path: /
+            backend:
+              serviceName: my-service
+              servicePort: 8080
+
+```
+
+## Ingress Controller 
+
+- Ingress controller is a pod or group of pods to 
+- evaluate all the rules, 
+- manage redirections
+- Entrypoint to cluster
+- Many options of third-party implementaions 
+- k8s Nginx Ingress Controller - kube solution for ingress controller
+
+
+### LoadBalancer
+
+There are many different ways of configure our ingress. Most of Cloud provider will provide you an external LoadBalancer as an external entry point which will receive the external requests and forward to Ingress Controller to apply and evaluate all the rules
+If you are configuring your cluster manually with a baremetal, you will need to provide a solution of LoadBalancer on your own.
+
+
+### Installing ingress controller on Minikube
+
+```
+$ minikube addons enable ingress
+```
+
+Lets create our namespace
+
+```
+egutos@pop-os:~/git/wikis.wiki$ kubectl create ns kubernetes-dashboard
+namespace/kubernetes-dashboard created
+```
 
 
