@@ -71,4 +71,10 @@ n search the previously word NOTE
 
 :syntax on -> recognize file extension like .txt .sh. .py 
 
+
+
+-> How to comment lines 
+
+:5,17s/^/#/     this will comment out line 5-17
+
 ```
