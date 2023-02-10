@@ -41,3 +41,20 @@ This will paste whatever content is in the CLIPBOARD
 ```
 
 
+
+
+# How to create a variable array and iterate through it
+
+```
+➜  ~ ARRAY=(HOST1 HOST2 HOST3 HOST4 HOST5)
+
+➜  ~ for i in "${ARRAY[@]}" ; do echo "$i" ; done
+HOST1
+HOST2
+HOST3
+HOST4
+HOST5
+```
+
+
+
