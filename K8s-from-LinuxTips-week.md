@@ -62,7 +62,7 @@ Docker version 24.0.2, build cb74dfc
 # sudo dnf config-manager --add-repo https://download.docker.com/linux/centos/docker-ce.repo
 # dnf install docker-ce docker-ce-cli containerd.io
 # sudo systemctl start docker
-# systemct# systemctl enable docker
+# systemctl enable docker
 # docker ps
 ```
 
@@ -357,6 +357,284 @@ ANDRE
 root@nginx:/usr/share/nginx/html# curl localhost
 ANDRE
 ```
+
+
+### Creating a service to allow access from outside of the cluster
+
+
+We will need to delete the pod and recreate it with the port parameter
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ k delete po nginx
+pod "nginx" deleted
+```
+
+Lets recreate the pod with port parameter
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ kubectl run nginx --image nginx --port 80
+pod/nginx created
+```
+
+Now when we describe the pod we can see the port especified 
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ k describe po nginx | grep -i port
+    Port:           80/TCP
+```
+
+
+Now we can create a service to expose the pod outside of the cluster
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ kubectl expose po nginx
+service/nginx exposed
+```
+
+
+Lets confirm the Service has been created
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ k get svc
+NAME         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+kubernetes   ClusterIP   10.96.0.1       <none>        443/TCP   39h
+nginx        ClusterIP   10.96.197.190   <none>        80/TCP    4s
+```
+
+
+### Creating a service as a NodePort
+
+
+Let delete the current service already created
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ k get svc
+NAME         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+kubernetes   ClusterIP   10.96.0.1       <none>        443/TCP   40h
+nginx        ClusterIP   10.96.197.190   <none>        80/TCP    12m
+
+[root@vsi-andre-rocky-eu-de ~]$ k delete svc nginx
+service "nginx" deleted
+```
+
+lets now expose the pod nginx
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ k expose po nginx --type NodePort
+service/nginx exposed
+```
+
+Notice that now we have a Service of type nodeport
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ k get svc
+NAME         TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+kubernetes   ClusterIP   10.96.0.1       <none>        443/TCP        40h
+nginx        NodePort    10.96.197.138   <none>        80:30691/TCP   23s
+```
+
+
+To access this pod and the nginx content we basically need to check in which node that nginx pod is running on:
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ kubectl get pod -o wide
+NAME    READY   STATUS    RESTARTS   AGE     IP           NODE                      NOMINATED NODE   READINESS GATES
+nginx   1/1     Running   0          2m15s   10.244.2.3   andre-multinodes-worker   <none>           <none>
+```
+
+As we see this pod is currently running on node andre-multinodes-worker worker
+Now we need to describe the node andre-multinodes-worker and confirm the IP
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ k describe no andre-multinodes-worker | grep -i IP
+  InternalIP:  172.18.0.3
+  ```
+
+As we see the IP is 172.18.0.3 and now we acess it through the port that the Service was created to
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ curl 172.18.0.3:30691
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+html { color-scheme: light dark; }
+body { width: 35em; margin: 0 auto;
+font-family: Tahoma, Verdana, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<h1>Welcome to nginx!</h1>
+<p>If you see this page, the nginx web server is successfully installed and
+working. Further configuration is required.</p>
+
+<p>For online documentation and support please refer to
+<a href="http://nginx.org/">nginx.org</a>.<br/>
+Commercial support is available at
+<a href="http://nginx.com/">nginx.com</a>.</p>
+
+<p><em>Thank you for using nginx.</em></p>
+</body>
+</html>
+```
+
+We can also get endpoints which is basically the endpoint of the Services
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ k get endpoints
+NAME         ENDPOINTS         AGE
+kubernetes   172.18.0.5:6443   41h
+nginx        10.244.2.3:80     108m
+```
+
+
+
+### Creating a deployment
+
+```
+[root@vsi-andre-rocky-eu-de ~]$  k create deployment strigus --image nginx --replicas 10
+deployment.apps/strigus created
+
+[root@vsi-andre-rocky-eu-de ~]$ k get deployments
+NAME      READY   UP-TO-DATE   AVAILABLE   AGE
+strigus   10/10   10           10          76s
+  
+[root@vsi-andre-rocky-eu-de ~]$ k get pods
+NAME                       READY   STATUS    RESTARTS   AGE
+nginx                      1/1     Running   0          94m
+strigus-58c99cf69c-4dxxt   1/1     Running   0          26s
+strigus-58c99cf69c-8s6hj   1/1     Running   0          26s
+strigus-58c99cf69c-gx2hp   1/1     Running   0          26s
+strigus-58c99cf69c-jwxnc   1/1     Running   0          26s
+strigus-58c99cf69c-lsjbx   1/1     Running   0          26s
+strigus-58c99cf69c-mzgvb   1/1     Running   0          26s
+strigus-58c99cf69c-nts9v   1/1     Running   0          26s
+strigus-58c99cf69c-r6khm   1/1     Running   0          26s
+strigus-58c99cf69c-tfvl6   1/1     Running   0          26s
+strigus-58c99cf69c-vxd4q   1/1     Running   0          26s
+```
+
+#### Using Explain to understand a command in k8s
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ k explain deployments
+GROUP:      apps
+KIND:       Deployment
+VERSION:    v1
+
+DESCRIPTION:
+    Deployment enables declarative updates for Pods and ReplicaSets.
+
+FIELDS:
+  apiVersion	<string>
+    APIVersion defines the versioned schema of this representation of an object.
+    Servers should convert recognized schemas to the latest internal value, and
+    may reject unrecognized values. More info:
+    https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+
+  kind	<string>
+    Kind is a string value representing the REST resource this object
+    represents. Servers may infer this from the endpoint the client submits
+    requests to. Cannot be updated. In CamelCase. More info:
+    https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+
+  metadata	<ObjectMeta>
+    Standard object's metadata. More info:
+    https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
+
+  spec	<DeploymentSpec>
+    Specification of the desired behavior of the Deployment.
+
+  status	<DeploymentStatus>
+    Most recently observed status of the Deployment.
+
+```
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ k explain svc
+KIND:       Service
+VERSION:    v1
+
+DESCRIPTION:
+    Service is a named abstraction of software service (for example, mysql)
+    consisting of local port (for example 3306) that the proxy listens on, and
+    the selector that determines which pods will answer requests sent through
+    the proxy.
+
+FIELDS:
+  apiVersion	<string>
+    APIVersion defines the versioned schema of this representation of an object.
+    Servers should convert recognized schemas to the latest internal value, and
+    may reject unrecognized values. More info:
+    https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#resources
+
+  kind	<string>
+    Kind is a string value representing the REST resource this object
+    represents. Servers may infer this from the endpoint the client submits
+    requests to. Cannot be updated. In CamelCase. More info:
+    https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#types-kinds
+
+  metadata	<ObjectMeta>
+    Standard object's metadata. More info:
+    https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#metadata
+
+  spec	<ServiceSpec>
+    Spec defines the behavior of a service.
+    https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
+
+  status	<ServiceStatus>
+    Most recently observed status of the service. Populated by the system.
+    Read-only. More info:
+    https://git.k8s.io/community/contributors/devel/sig-architecture/api-conventions.md#spec-and-status
+
+```
+
+
+## Creating a Pod with a YAML file
+
+Create a file as extension Yaml
+
+```
+$ vim pod.yaml
+```
+
+Lets have the containt on it 
+
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  creationTimestamp: null
+  labels:
+    run: giropops
+  name: giropops-2
+spec:
+  containers:
+  - image: nginx
+    name: giropops
+    ports:
+    - containerPort: 80
+    resources: {}
+  dnsPolicy: ClusterFirst
+  restartPolicy: Always
+status: {}
+```
+
+
+
+
+
+
+
+
+
+
+ 
+
+
+
+
 
 
 
