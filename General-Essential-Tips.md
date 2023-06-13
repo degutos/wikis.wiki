@@ -58,3 +58,21 @@ HOST5
 
 
 
+
+# How to change your bash prompt color to green
+
+```
+export PS1="\[\e[32;40m\][\u@\h \W]\$\[\e[0m\] "
+```
+
+We can also add this line to $HOME/.bashrc file
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ cat ~/.bashrc | grep PS1
+PS1="\[\e[32;40m\][\u@\h \W]\$\[\e[0m\] "
+```
+
+
+
+
+
