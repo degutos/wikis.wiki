@@ -623,7 +623,294 @@ status: {}
 
 
 
+### Creating a Service to expose a Pod
 
+```
+[root@vsi-andre-rocky-eu-de ~]$ k get pods
+NAME         READY   STATUS    RESTARTS   AGE
+giropops     1/1     Running   0          2d13h
+giropops-2   1/1     Running   0          2d13h
+
+
+[root@vsi-andre-rocky-eu-de ~]$ k expose pod giropops
+service/giropops exposed
+```
+
+Lets confirm what we have created
+```
+[root@vsi-andre-rocky-eu-de ~]$ k get svc
+NAME         TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
+giropops     ClusterIP   10.96.87.200   <none>        80/TCP    66s
+kubernetes   ClusterIP   10.96.0.1      <none>        443/TCP   8d
+```
+
+### Creating a service NodePort
+
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ kubectl delete svc giropops
+service "giropops" deleted
+
+[root@vsi-andre-rocky-eu-de ~]$ k expose po giropops --type NodePort
+service/giropops exposed
+
+[root@vsi-andre-rocky-eu-de ~]$ k get svc
+NAME         TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+giropops     NodePort    10.96.209.33   <none>        80:30892/TCP   49s
+kubernetes   ClusterIP   10.96.0.1      <none>        443/TCP        8d
+
+```
+
+
+
+### Creating a service LoadBalancer
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ k delete svc giropops
+service "giropops" deleted
+
+[root@vsi-andre-rocky-eu-de ~]$ k expose po giropops --type LoadBalancer
+service/giropops exposed
+
+[root@vsi-andre-rocky-eu-de ~]$ k get svc
+NAME         TYPE           CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+giropops     LoadBalancer   10.96.14.171   <pending>     80:31203/TCP   5s
+kubernetes   ClusterIP      10.96.0.1      <none>        443/TCP        8d
+[root@vsi-andre-rocky-eu-de ~]$
+```
+
+
+
+
+### Creating a port-forward to redirect connections from the Node to the Service 
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ kubectl port-forward svc/giropops 8080:80
+Forwarding from 127.0.0.1:8080 -> 80
+Forwarding from [::1]:8080 -> 80
+```
+
+Now we open a second console and try 
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ curl localhost:8080
+<!DOCTYPE html>
+<html>
+<head>
+<title>Welcome to nginx!</title>
+<style>
+html { color-scheme: light dark; }
+body { width: 35em; margin: 0 auto;
+font-family: Tahoma, Verdana, Arial, sans-serif; }
+</style>
+</head>
+<body>
+<h1>Welcome to nginx!</h1>
+<p>If you see this page, the nginx web server is successfully installed and
+working. Further configuration is required.</p>
+
+<p>For online documentation and support please refer to
+<a href="http://nginx.org/">nginx.org</a>.<br/>
+Commercial support is available at
+<a href="http://nginx.com/">nginx.com</a>.</p>
+
+<p><em>Thank you for using nginx.</em></p>
+</body>
+</html>
+```
+
+
+
+### How to create a Ubuntu pod
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ kubectl run ubuntu -it --image ubuntu -- bash
+If you don't see a command prompt, try pressing enter.
+root@ubuntu:/#
+root@ubuntu:/#
+```
+
+
+
+
+### Creating a Pod with Yaml file:
+
+Create a file pod.yaml
+
+```
+apiVersion: v1
+kind: Pod
+metadata:
+  name: giropops-3
+  labels:
+    app: nginx
+spec:
+  containers:
+  - name: girus
+    image: nginx
+    ports: 
+    - containerPort: 80
+    resources:
+      limits:
+        cpu: 0.5
+        memory: 128Mi
+      requests:
+        cpu: 0.25
+        memory: 64Mi
+```
+
+Then we run
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ kubectl apply -f pod.yaml
+pod/giropops-3 created
+```
+
+
+Lets describe this new pod
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ k describe po giropops-3
+Name:             giropops-3
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             andre-multinodes-worker/172.18.0.3
+Start Time:       Fri, 16 Jun 2023 11:15:31 +0000
+Labels:           app=nginx
+Annotations:      <none>
+Status:           Running
+IP:               10.244.2.12
+IPs:
+  IP:  10.244.2.12
+Containers:
+  girus:
+    Container ID:   containerd://cb652d3909c1ba1e962313062375d27bc9e20daab20f1df5fbbc1ea510205e9d
+    Image:          nginx
+    Image ID:       docker.io/library/nginx@sha256:593dac25b7733ffb7afe1a72649a43e574778bf025ad60514ef40f6b5d606247
+    Port:           80/TCP
+    Host Port:      0/TCP
+    State:          Running
+      Started:      Fri, 16 Jun 2023 11:15:32 +0000
+    Ready:          True
+    Restart Count:  0
+    Limits:
+      cpu:     500m
+      memory:  128Mi
+    Requests:
+      cpu:        250m
+      memory:     64Mi
+    Environment:  <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-86rm7 (ro)
+Conditions:
+  Type              Status
+  Initialized       True
+  Ready             True
+  ContainersReady   True
+  PodScheduled      True
+Volumes:
+  kube-api-access-86rm7:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    ConfigMapOptional:       <nil>
+    DownwardAPI:             true
+QoS Class:                   Burstable
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age   From               Message
+  ----    ------     ----  ----               -------
+  Normal  Scheduled  12s   default-scheduler  Successfully assigned default/giropops-3 to andre-multinodes-worker
+  Normal  Pulling    11s   kubelet            Pulling image "nginx"
+  Normal  Pulled     11s   kubelet            Successfully pulled image "nginx" in 742.537456ms
+  Normal  Created    11s   kubelet            Created container girus
+  Normal  Started    11s   kubelet            Started container girus
+```
+
+
+Lets pay attention to Resources:
+
+```
+    resources:
+      limits:
+        cpu: 0.5
+        memory: 128Mi
+      requests:
+        cpu: 0.25
+        memory: 64Mi
+```
+
+We are seing that we need start the container with 0.25 % of 1 cpu core and memory of 64 Mebibytes. We will use a maximum limit of 0.5 % of a cpu and memory of 128Mi
+
+
+
+
+
+## Checking all Kubernetes resources and API versions 
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ kubectl api-resources
+NAME                              SHORTNAMES   APIVERSION                             NAMESPACED   KIND
+bindings                                       v1                                     true         Binding
+componentstatuses                 cs           v1                                     false        ComponentStatus
+configmaps                        cm           v1                                     true         ConfigMap
+endpoints                         ep           v1                                     true         Endpoints
+events                            ev           v1                                     true         Event
+limitranges                       limits       v1                                     true         LimitRange
+namespaces                        ns           v1                                     false        Namespace
+nodes                             no           v1                                     false        Node
+persistentvolumeclaims            pvc          v1                                     true         PersistentVolumeClaim
+persistentvolumes                 pv           v1                                     false        PersistentVolume
+pods                              po           v1                                     true         Pod
+podtemplates                                   v1                                     true         PodTemplate
+replicationcontrollers            rc           v1                                     true         ReplicationController
+resourcequotas                    quota        v1                                     true         ResourceQuota
+secrets                                        v1                                     true         Secret
+serviceaccounts                   sa           v1                                     true         ServiceAccount
+services                          svc          v1                                     true         Service
+mutatingwebhookconfigurations                  admissionregistration.k8s.io/v1        false        MutatingWebhookConfiguration
+validatingwebhookconfigurations                admissionregistration.k8s.io/v1        false        ValidatingWebhookConfiguration
+customresourcedefinitions         crd,crds     apiextensions.k8s.io/v1                false        CustomResourceDefinition
+apiservices                                    apiregistration.k8s.io/v1              false        APIService
+controllerrevisions                            apps/v1                                true         ControllerRevision
+daemonsets                        ds           apps/v1                                true         DaemonSet
+deployments                       deploy       apps/v1                                true         Deployment
+replicasets                       rs           apps/v1                                true         ReplicaSet
+statefulsets                      sts          apps/v1                                true         StatefulSet
+tokenreviews                                   authentication.k8s.io/v1               false        TokenReview
+localsubjectaccessreviews                      authorization.k8s.io/v1                true         LocalSubjectAccessReview
+selfsubjectaccessreviews                       authorization.k8s.io/v1                false        SelfSubjectAccessReview
+selfsubjectrulesreviews                        authorization.k8s.io/v1                false        SelfSubjectRulesReview
+subjectaccessreviews                           authorization.k8s.io/v1                false        SubjectAccessReview
+horizontalpodautoscalers          hpa          autoscaling/v2                         true         HorizontalPodAutoscaler
+cronjobs                          cj           batch/v1                               true         CronJob
+jobs                                           batch/v1                               true         Job
+certificatesigningrequests        csr          certificates.k8s.io/v1                 false        CertificateSigningRequest
+leases                                         coordination.k8s.io/v1                 true         Lease
+endpointslices                                 discovery.k8s.io/v1                    true         EndpointSlice
+events                            ev           events.k8s.io/v1                       true         Event
+flowschemas                                    flowcontrol.apiserver.k8s.io/v1beta2   false        FlowSchema
+prioritylevelconfigurations                    flowcontrol.apiserver.k8s.io/v1beta2   false        PriorityLevelConfiguration
+ingressclasses                                 networking.k8s.io/v1                   false        IngressClass
+ingresses                         ing          networking.k8s.io/v1                   true         Ingress
+networkpolicies                   netpol       networking.k8s.io/v1                   true         NetworkPolicy
+runtimeclasses                                 node.k8s.io/v1                         false        RuntimeClass
+poddisruptionbudgets              pdb          policy/v1                              true         PodDisruptionBudget
+podsecuritypolicies               psp          policy/v1beta1                         false        PodSecurityPolicy
+clusterrolebindings                            rbac.authorization.k8s.io/v1           false        ClusterRoleBinding
+clusterroles                                   rbac.authorization.k8s.io/v1           false        ClusterRole
+rolebindings                                   rbac.authorization.k8s.io/v1           true         RoleBinding
+roles                                          rbac.authorization.k8s.io/v1           true         Role
+priorityclasses                   pc           scheduling.k8s.io/v1                   false        PriorityClass
+csidrivers                                     storage.k8s.io/v1                      false        CSIDriver
+csinodes                                       storage.k8s.io/v1                      false        CSINode
+csistoragecapacities                           storage.k8s.io/v1                      true         CSIStorageCapacity
+storageclasses                    sc           storage.k8s.io/v1                      false        StorageClass
+volumeattachments                              storage.k8s.io/v1                      false        VolumeAttachment
+```
 
 
 
