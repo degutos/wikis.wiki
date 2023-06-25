@@ -11,9 +11,295 @@
  
 ## How to install Ansible
 
+
+See the example when we don't have ansible installed 
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ ansible
+-bash: ansible: command not found
+```
+
+We can first install epel-release repo 
+
+```
+[root@vsi-andre-rocky-eu-de ~]$ dnf install epel-release
+Last metadata expiration check: 1:17:35 ago on Fri 16 Jun 2023 11:50:27 UTC.
+Dependencies resolved.
+==================================================================================================================================================================
+ Package                                   Architecture                        Version                                  Repository                           Size
+==================================================================================================================================================================
+Installing:
+ epel-release                              noarch                              8-18.el8                                 extras                               24 k
+...
+
+Installed:
+  epel-release-8-18.el8.noarch
+
+Complete!
+```
+
+Now we can install Ansible
+
 ```
 [root@ansible-controller ~]# dnf install ansible
 ```
+
+
+## Creating a ssh key 
+
+```
+[cloud_user@da503752af1c ~]$ ssh-keygen 
+Generating public/private rsa key pair.
+Enter file in which to save the key (/home/cloud_user/.ssh/id_rsa): 
+Enter passphrase (empty for no passphrase): 
+Enter same passphrase again: 
+Your identification has been saved in /home/cloud_user/.ssh/id_rsa.
+Your public key has been saved in /home/cloud_user/.ssh/id_rsa.pub.
+The key fingerprint is:
+SHA256:c+MN4enFunJeOmFo7dUqesxugxfMLFFTVCYaD3wcdOs cloud_user@da503752af1c.mylabserver.com
+The key's randomart image is:
++---[RSA 3072]----+
+|         .o=*o+  |
+|          +=o+ . |
+|         .oo. .  |
+|        .. + .   |
+|        SB* o.E  |
+|        +=O*. .  |
+|       . B++o.   |
+|        o %+.    |
+|        .X=+     |
++----[SHA256]-----+
+```
+
+## Sending ssh key to localhost
+
+
+```
+[cloud_user@da503752af1c ~]$ ssh-copy-id cloud_user@localhost
+/usr/bin/ssh-copy-id: INFO: Source of key(s) to be installed: "/home/cloud_user/.ssh/id_rsa.pub"
+The authenticity of host 'localhost (::1)' can't be established.
+ECDSA key fingerprint is SHA256:tlHLk4erKleFWTPy92Dff+4rnQRN1ewpNfekEcweVy4.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+/usr/bin/ssh-copy-id: INFO: attempting to log in with the new key(s), to filter out any that are already installed
+/usr/bin/ssh-copy-id: INFO: 1 key(s) remain to be installed -- if you are prompted now it is to install the new keys
+Password: 
+
+Number of key(s) added: 1
+
+Now try logging into the machine, with:   "ssh 'cloud_user@localhost'"
+and check to make sure that only the key(s) you wanted were added.
+```
+
+### Editing /etc/ansible/hosts
+
+```
+[cloud_user@da503752af1c ~]$ ansible all --list-hosts
+  hosts (1):
+    127.0.0.1
+[cloud_user@da503752af1c ~]$ cat /etc/ansible/hosts
+# This is the default ansible 'hosts' file.
+#
+# It should live in /etc/ansible/hosts
+#
+#   - Comments begin with the '#' character
+#   - Blank lines are ignored
+#   - Groups of hosts are delimited by [header] elements
+#   - You can enter hostnames or ip addresses
+#   - A hostname/ip can be a member of multiple groups
+
+# Ex 1: Ungrouped hosts, specify before any group headers:
+127.0.0.1
+## green.example.com
+## blue.example.com
+## 192.168.100.1
+## 192.168.100.10
+
+# Ex 2: A collection of hosts belonging to the 'webservers' group:
+
+## [webservers]
+## alpha.example.org
+## beta.example.org
+## 192.168.1.100
+## 192.168.1.110
+
+# If you have multiple hosts following a pattern, you can specify
+# them like this:
+
+## www[001:006].example.com
+
+# Ex 3: A collection of database servers in the 'dbservers' group:
+
+## [dbservers]
+##
+## db01.intranet.mydomain.net
+## db02.intranet.mydomain.net
+## 10.25.1.56
+## 10.25.1.57
+
+# Here's another example of host ranges, this time there are no
+# leading 0s:
+
+## db-[99:101]-node.example.com
+
+```
+
+Notice that we added the address 127.0.0.1 to the file /etc/ansible/hosts, all the other lines are commented out.
+
+
+### Testing first ansible ad-hoc ping command
+
+```
+[cloud_user@da503752af1c ~]$ ansible all -m ping
+The authenticity of host '127.0.0.1 (127.0.0.1)' can't be established.
+ECDSA key fingerprint is SHA256:tlHLk4erKleFWTPy92Dff+4rnQRN1ewpNfekEcweVy4.
+Are you sure you want to continue connecting (yes/no/[fingerprint])? yes
+127.0.0.1 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/libexec/platform-python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+```
+
+
+
+### Listing all nodes set to hosts file:
+
+```
+[cloud_user@da503752af1c ~]$ ansible all --list-hosts
+  hosts (1):
+    127.0.0.1
+ ```
+
+
+
+
+## Enabling https port into firewalld
+
+```
+[cloud_user@da503752af1c ~]$ ansible all -m firewalld -a "service=https permanent=yes state=enabled" -b
+127.0.0.1 | CHANGED => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/libexec/platform-python"
+    },
+    "changed": true,
+    "msg": "Permanent operation, Changed service https to enabled"
+```
+
+
+#### Lets create a nginx yaml file that will install nginx and start the service
+
+```
+[cloud_user@da503752af1c ~]$ cat nginx.yaml 
+---
+- hosts: all
+  become: yes
+  tasks:
+          - name: Install nginx
+            yum:
+                    name: nginx
+                    state: latest
+          - name: Start the service
+            service: 
+                    name: nginx
+                    state: started
+```
+
+### Running a playboot nginx.yaml that will install nginx and start it
+
+```
+[cloud_user@da503752af1c ~]$ ansible-playbook nginx.yaml 
+
+PLAY [all] ***********************************************************************************************************************************************************************************************
+
+TASK [Gathering Facts] ***********************************************************************************************************************************************************************************
+ok: [127.0.0.1]
+
+TASK [Install nginx] *************************************************************************************************************************************************************************************
+ok: [127.0.0.1]
+
+TASK [Start the service] *********************************************************************************************************************************************************************************
+changed: [127.0.0.1]
+
+PLAY RECAP ***********************************************************************************************************************************************************************************************
+127.0.0.1                  : ok=3    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+```
+
+
+### getting ansible variables from the ansible node - Ansbile fact
+
+```
+[cloud_user@da503752af1c ~]$ ansible all -m setup
+127.0.0.1 | SUCCESS => {
+    "ansible_facts": {
+        "ansible_all_ipv4_addresses": [
+            "172.31.118.128"
+        ],
+        "ansible_all_ipv6_addresses": [
+            "fe80::1b:dfff:fe3d:c6bf"
+        ],
+        "ansible_apparmor": {
+            "status": "disabled"
+        },
+        "ansible_architecture": "x86_64",
+        "ansible_bios_date": "10/16/2017",
+        "ansible_bios_vendor": "Amazon EC2",
+        "ansible_bios_version": "1.0",
+        "ansible_board_asset_tag": "i-07a59b0ab82c03c98",
+        "ansible_board_name": "NA",
+        "ansible_board_serial": "NA",
+        "ansible_board_vendor": "Amazon EC2",
+        "ansible_board_version": "NA",
+        "ansible_chassis_asset_tag": "Amazon EC2",
+        "ansible_chassis_serial": "NA",
+        "ansible_chassis_vendor": "Amazon EC2",
+        "ansible_chassis_version": "NA",
+        "ansible_cmdline": {
+            "BOOT_IMAGE": "(hd0,msdos1)/boot/vmlinuz-4.18.0-425.19.2.el8_7.x86_64",
+            "console": "ttyS0,115200n8",
+            "crashkernel": "auto",
+            "net.ifnames": "0",
+            "no_timer_check": true,
+            "nvme_core.io_timeout": "4294967295",
+            "nvme_core.max_retries": "10",
+            "ro": true,
+            "root": "UUID=4b094269-bea5-4dc2-b327-490d7eacc07f"
+        },
+...
+```
+
+
+
+
+### Creating a playbook 
+
+```
+[cloud_user@Server1 ~]$ cat DadCorp.yml
+---
+- hosts: all
+  become: yes
+  tasks:
+    - name: Install Apache
+      yum:
+        name: httpd
+        state: latest
+    - name: git checkout the website
+      git:
+        dest: /var/www/html
+        repo: https://github.com/linuxacademy/content-introduction-to-ansible.git
+    - name: Start the service
+      service:
+        name: httpd
+        state: started
+    - name: Add http port to firewalld
+      firewalld:
+        service: http
+        permanent: yes
+        state: enabled
+```
+
+
 
 
 ## Sample Inventory File
