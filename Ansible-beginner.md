@@ -655,3 +655,652 @@ ps: the best way of doing this is using the module lineinfile
             with_items:
                 "{{ packages }}"
 ```
+
+
+
+
+
+
+# Ansible for Absolute beginner - Udemy course
+
+
+### Creating our inventory file
+
+```
+[cloud_user@control-ansible project]$ cat inventory.txt
+target1 ansible_host=34.252.252.210 ansible_ssh_pass=My-password!
+```
+
+Adding one more host to our inventory file
+
+```
+[cloud_user@control-ansible project]$ cat inventory.txt
+target1 ansible_host=34.252.252.210 ansible_ssh_pass=My-password!
+target2 ansible_host=34.245.235.39 ansible_ssh_pass=My-password!
+```
+
+### Testing with ansible ad-hoc command using module ping 
+
+
+```
+[cloud_user@control-ansible project]$ ansible target1 -m ping -i inventory.txt
+target1 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/libexec/platform-python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+```
+
+Let's try to reach target2
+
+```
+[cloud_user@control-ansible project]$ ansible target2 -m ping -i inventory.txt
+target2 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/libexec/platform-python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+```
+
+Lets try now to reach all nodes in our inventory file
+
+```
+[cloud_user@control-ansible project]$ ansible all -m ping -i inventory.txt
+target2 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/libexec/platform-python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+target1 | SUCCESS => {
+    "ansible_facts": {
+        "discovered_interpreter_python": "/usr/libexec/platform-python"
+    },
+    "changed": false,
+    "ping": "pong"
+}
+```
+
+
+### Sample Inventory File
+
+```  
+# Web Servers
+web1 ansible_host=server1.company.com ansible_connection=ssh ansible_user=root ansible_ssh_pass=Password123!
+web2 ansible_host=server2.company.com ansible_connection=ssh ansible_user=root ansible_ssh_pass=Password123!
+web3 ansible_host=server3.company.com ansible_connection=ssh ansible_user=root ansible_ssh_pass=Password123!
+db1  ansible_host=server4.company.com ansible_connection=winrm ansible_user=administrator ansible_password=Dbp@ss123!
+```
+
+
+### Creating Inventory file with groups and child groups 
+
+```
+# Sample Inventory File
+  
+# Web Servers
+web1 ansible_host=server1.company.com ansible_connection=ssh ansible_user=root ansible_ssh_pass=Password123!
+web2 ansible_host=server2.company.com ansible_connection=ssh ansible_user=root ansible_ssh_pass=Password123!
+web3 ansible_host=server3.company.com ansible_connection=ssh ansible_user=root ansible_ssh_pass=Password123!
+
+# Database Servers
+db1 ansible_host=server4.company.com ansible_connection=winrm ansible_user=administrator ansible_password=Password123!
+
+
+[web_servers]
+web1
+web2
+web3
+
+[db_servers]
+db1
+
+[all_servers:children]
+web_servers
+db_servers
+```
+
+
+
+Another example of inventory file:
+
+```
+# Sample Inventory File
+  
+# Web Servers
+web_node1 ansible_host=web01.xyz.com ansible_connection=winrm ansible_user=administrator ansible_password=Win$Pass
+web_node2 ansible_host=web02.xyz.com ansible_connection=winrm ansible_user=administrator ansible_password=Win$Pass
+web_node3 ansible_host=web03.xyz.com ansible_connection=winrm ansible_user=administrator ansible_password=Win$Pass
+
+# DB Servers
+sql_db1 ansible_host=sql01.xyz.com ansible_connection=ssh ansible_user=root ansible_ssh_pass=Lin$Pass
+sql_db2 ansible_host=sql02.xyz.com ansible_connection=ssh ansible_user=root ansible_ssh_pass=Lin$Pass
+
+[db_nodes]
+sql_db1
+sql_db2
+
+[web_nodes]
+web_node1
+web_node2
+web_node3
+
+[boston_nodes]
+sql_db1
+web_node1
+
+[dallas_nodes]
+sql_db2
+web_node2
+web_node3
+
+[us_nodes:children]
+boston_nodes
+dallas_nodes
+```
+
+### Creating a Playbook to test connectivity using module ping
+
+
+```
+[cloud_user@control-ansible project]$ cat playbook-pingtest.yaml
+-
+  name: Test connectivity to target servers
+  hosts: all
+  tasks:
+          - name: Ping Test
+            ping:
+```
+
+Running our ansible-playbook
+
+```
+[cloud_user@control-ansible project]$ ansible-playbook -i inventory.txt playbook-pingtest.yaml
+
+PLAY [Test connectivity to target servers] ***********************************************************************************************************************
+
+TASK [Gathering Facts] *******************************************************************************************************************************************
+ok: [target1]
+ok: [target2]
+
+TASK [Ping Test] *************************************************************************************************************************************************
+ok: [target1]
+ok: [target2]
+
+PLAY RECAP *******************************************************************************************************************************************************
+target1                    : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+target2                    : ok=2    changed=0    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0
+
+```
+
+
+### Playbook exemple, how to get date and list nameservers
+
+```
+---
+- name: 'Execute two commands on localhost'
+  hosts: localhost
+  become: yes
+  tasks:
+    - name: 'Execute a date command'
+      command: date      
+    - name: 'Task to display nameservers'
+      command: 'cat /etc/resolv.conf' 
+```
+
+
+Another example of playbook:
+
+```
+[bob@student-node playbooks]$ cat playbook.yaml 
+---
+- name: 'Execute two commands on node01'
+  hosts: node01
+  become: yes
+  tasks:
+    - name: 'Execute a date command'
+      command: date
+    - name: 'Task to display hosts file'
+      command: 'cat /etc/hosts'
+```
+
+```
+[bob@student-node playbooks]$ cat playbook.yaml 
+---
+- name: 'Execute two commands on web_nodes'
+  hosts: web_nodes
+  become: yes
+  tasks:
+    - name: 'Execute a date command'
+      command: date
+    - name: 'Task to display hosts file'
+      command: 'cat /etc/hosts'
+```
+
+### Example of playbook with 02 plays and tasks for each plays
+
+```
+[bob@student-node playbooks]$ cat playbook.yaml 
+---
+- name: 'Execute two commands on node01'
+  hosts: node01
+  become: yes
+  tasks:
+    - name: 'Execute a date command'
+      command: date
+    - name: 'Task to display hosts file on node01'
+      command: 'cat /etc/hosts'
+
+- name: 'Execute a command on node02'
+  hosts: node02
+  become: yes
+  tasks:
+          - name: 'Task to display hosts file on node02'
+            command: 'cat /etc/hosts'
+```
+
+
+## Modules
+
+
+### Example of module command with parameter
+
+
+```
+- name: change to dir /etc and then Display resolv.conf
+  command: cat resolv.conf chdir=/etc
+```
+
+```
+- name: Create a folder if folder doesn't exist
+  command: mkdir /folder creates=/folder
+```
+
+Copy:
+
+```
+- name: Copy a file from source to destination
+  copy: src=/source_file dest=/destination
+```
+
+Script:
+
+```
+- name: Run a script which is in ansible-controller on remote server. Ansible takes care of copying the script into remove server and runs it.
+  script: /some/local/script.sh -arg1 -arg2
+```
+
+Service:
+
+- Manage services - Start, stop, restart
+
+```
+- name: Start a database service
+  service: name= postgres state=started
+
+  or 
+  service:
+    name: postgresql
+    state: started
+```
+
+lineinfile: search for a line in afile and replace it or add it if it doesn't exist.
+
+```
+tasks:
+  - lineinfile:
+      path: /etc/resolv.conf
+      line: 'nameserver 10.1.250.10' 
+```
+
+### Another example of running a script remotely
+
+```
+[bob@student-node playbooks]$ cat playbook.yaml 
+---
+- name: 'hosts'
+  hosts: all
+  become: yes
+  tasks:
+          - name: Execute a script
+            script: /tmp/install_script.sh
+```
+
+```
+bob@student-node playbooks]$ cat /tmp/install_script.sh 
+#!/bin/bash
+sudo yum install -y vim  httpd
+```
+
+This playbook will copy the local /tmp/install_script.sh script to all nodes and run it to install http package
+
+
+#### Start a httpd service in all nodes
+
+```
+[bob@student-node playbooks]$ cat playbook.yaml 
+---
+- name: 'hosts'
+  hosts: all
+  become: yes
+  tasks:
+    - name: 'Execute a script'
+      script: '/tmp/install_script.sh'    
+    - name: 'Start  httpd'
+      service: 
+        name: httpd
+        state: started
+```
+
+### Create a file and add content into it
+
+```
+[bob@student-node playbooks]$ cat playbook.yaml 
+---
+- name: 'hosts'
+  hosts: all
+  become: yes
+  tasks:
+    - name: 'Execute a script'
+      script: '/tmp/install_script.sh'    
+    - name: 'Start httpd service'
+      service:
+        name: 'httpd'
+        state: 'started'
+    - name: 'Create or update index.html file' 
+      lineinfile: 
+         path: /var/www/html/index.html
+         line: 'Welcome to ansible-beginning course' 
+         create: true
+```
+
+If the file doesn't exist we may need to use create: true 
+
+
+### Create a new user called web_user with uid=1040 and group=developers
+
+```
+[bob@student-node playbooks]$ cat playbook.yaml 
+---
+- name: 'hosts'
+  hosts: all
+  become: yes
+  tasks:
+    - name: 'Execute a script'
+      script: '/tmp/install_script.sh'
+    - name: 'Start httpd service'
+      service:
+        name: 'httpd'
+        state: 'started'
+    - name: "Update /var/www/html/index.html"
+      lineinfile:
+        path: /var/www/html/index.html
+        line: "Welcome to ansible-beginning course"
+        create: true
+    - user:
+            name: web_user
+            uid: 1040
+            group: developers
+```
+
+
+
+## Using variables
+
+```
+name: Add DNS entry
+hosts: localhost
+vars:
+  dns_server: 10.1.250.10
+tasks:
+  - lineinfile:
+      path: /etc/resolv.conf
+      line: 'nameserver {{ dns_server }}' 
+```
+
+
+
+### Example using variables
+
+lets create an inventory file and add a variable:
+nameserver_ip=8.8.8.8
+
+```
+[bob@student-node playbooks]$ cat inventory 
+localhost ansible_connection=local nameserver_ip=8.8.8.8 snmp_port=160-161
+node01 ansible_host=node01 ansible_ssh_pass=caleston123
+node02 ansible_host=node02 ansible_ssh_pass=caleston123
+[web_nodes]
+node01
+node02
+```
+
+lets now create a playbook calling that variable created in inventory file
+
+```
+[bob@student-node playbooks]$ cat playbook.yaml 
+---
+- name: 'Add nameserver in resolv.conf file on localhost'
+  hosts: localhost
+  become: yes
+  tasks:
+    - name: 'Add nameserver in resolv.conf file'
+      lineinfile:
+        path: /etc/resolv.conf
+        line: 'nameserver {{ nameserver_ip }}'
+
+```
+
+
+### Disabling snmp port using variables
+
+
+#### Adding a variable snmp_port in inventory file
+
+```
+[bob@student-node playbooks]$ cat inventory 
+localhost ansible_connection=local nameserver_ip=8.8.8.8 snmp_port=160-161
+node01 ansible_host=node01 ansible_ssh_pass=caleston123
+node02 ansible_host=node02 ansible_ssh_pass=caleston123
+[web_nodes]
+node01
+node02
+```
+
+#### Using a variable created in inventory file within the playbook
+
+```
+[bob@student-node playbooks]$ cat playbook.yaml 
+---
+- name: 'Add nameserver in resolv.conf file on localhost'
+  hosts: localhost
+  become: yes
+  tasks:
+    - name: 'Add nameserver in resolv.conf file'
+      lineinfile:
+        path: /etc/resolv.conf
+        line: 'nameserver {{  nameserver_ip  }}'
+    - name: 'Disable SNMP Port'
+      firewalld:
+        port: '{{ snmp_port }}'
+        permanent: true
+        state: disabled 
+```
+
+
+## Conditions
+
+We can use conditions in a playbook to decide when we want to run some tasks. Example:
+
+
+```
+- name: Install nginx
+  hosts: all
+  tasks:
+    - name: install nginx on debian
+      apt:
+        name: nginx
+        state: present 
+      when: ansible_os_family == "Debian"
+    - name: install nginx on redhat
+      yum:
+        name: nginx
+        state: present
+      when: ansible_os_family == "RedHat" or
+            ansible_os_family == "SUSE"
+```
+
+
+### Starting nginx in a specific host
+
+Lets consider we have a playbook to start nginx in all nodes
+but we want to run only on a specific node02 
+Lets add a condition to check with hostname is = node02
+
+```
+[bob@student-node playbooks]$ cat nginx.yaml 
+---
+-  name: 'Execute a script on all web server nodes'
+   hosts: all
+   become: yes
+   tasks:
+     -  service: 'name=nginx state=started'
+        when: ansible_hostname == "node02"
+       
+```
+
+When we run the playbook we will skip other nodes and will run for the node02:
+
+```
+[bob@student-node playbooks]$ ansible-playbook -i inventory nginx.yaml 
+
+PLAY [Execute a script on all web server nodes] ************************************************************
+
+TASK [Gathering Facts] *************************************************************************************
+ok: [node01]
+ok: [node02]
+
+TASK [service] *********************************************************************************************
+skipping: [node01]
+changed: [node02]
+
+PLAY RECAP *************************************************************************************************
+node01                     : ok=1    changed=0    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+node02                     : ok=2    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0   
+
+```
+
+### Using variable and conditions
+
+```
+[bob@student-node playbooks]$ cat age.yaml 
+---
+- name: 'Am I an Adult or a Child?'
+  hosts: localhost
+  vars:
+    age: 25
+  tasks:
+    - name: I am a Child
+      command: 'echo "I am a Child"'
+      when: "age < 18" 
+      
+    - name: I am an Adult
+      command: 'echo "I am an Adult"'
+      when:  "age >= 18"
+```
+
+Running this playbook
+
+```
+[bob@student-node playbooks]$ ansible-playbook -i inventory age.yaml 
+
+PLAY [Am I an Adult or a Child?] ***************************************************************************
+
+TASK [Gathering Facts] *************************************************************************************
+ok: [localhost]
+
+TASK [I am a Child] ****************************************************************************************
+skipping: [localhost]
+
+TASK [I am an Adult] ***************************************************************************************
+changed: [localhost]
+
+PLAY RECAP *************************************************************************************************
+localhost                  : ok=2    changed=1    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0   
+```
+
+
+
+
+### Conditions in Loops
+
+```
+- name: Install Softwares
+  hosts: all
+  vars:
+    packages: 
+      - name: nginx
+        required: True
+      - name: mysql
+        required: True
+      - name: apache
+        required: False
+  tasks:
+    - name: install "{{ item.name }}" on Debian
+      apt:
+        name: "{{ item.name}}"
+        state: present
+      when: item.required == True
+      loop: "{{ packages }}"
+```
+
+
+### Conditions and Register
+
+This playbook will check the service status and will email if it is down
+
+```
+- name: Check status of a service and email if its down
+  host: localhost
+  tasks:
+    - command: service httpd status
+      register: result
+
+    - mail:
+        to: admin@company.com
+        subject: Service Alert
+        body: Httpd service is down
+        when: result.stdout.find('down') != -1
+```
+
+
+
+#### Creating a playbook to check the content of resolv.conf file and then add a nameserver if the IP doesn't exist
+
+A better way to do this would be to use the lineinfile module. This is just for practice.
+
+
+```
+[bob@student-node playbooks]$ cat nameserver.yaml 
+---
+- name: 'Add name server entry if not already entered'
+  hosts: localhost
+  become: yes
+  tasks:
+    - shell: 'cat /etc/resolv.conf'
+      register: command_output
+    
+    - shell: 'echo "nameserver 10.0.250.10" >> /etc/resolv.conf'
+      when: command_output.stdout.find('10.0.250.10') == -1
+```
+
+note:
+
+ `shell` and `command` modules are similar in a way that they are used to execute a command on the system. However, shell executes the command inside a shell giving us access to environment variables and redirection using >>.
+
+ 
