@@ -1299,8 +1299,22 @@ A better way to do this would be to use the lineinfile module. This is just for 
       when: command_output.stdout.find('10.0.250.10') == -1
 ```
 
-note:
 
- `shell` and `command` modules are similar in a way that they are used to execute a command on the system. However, shell executes the command inside a shell giving us access to environment variables and redirection using >>.
+### Loops
 
- 
+```
+---
+- name: 'Install required packages'
+  hosts: localhost
+  become: yes
+  vars:
+    packages:
+      - httpd
+      - make
+      - vim
+  tasks:
+    - yum:
+        name: '{{ item }}'
+        state: present
+      with_items: '{{ packages }}'
+```
