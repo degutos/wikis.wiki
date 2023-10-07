@@ -72,6 +72,19 @@ We can also add this line to $HOME/.bashrc file
 PS1="\[\e[32;40m\][\u@\h \W]\$\[\e[0m\] "
 ```
 
+# How to know the host ip when you don't have ifconfig nor ip a commands
+
+```
+$ cat /proc/net/fib_trie | grep "|--"   | egrep -v "0.0.0.0| 127."
+```
+
+OR (with luck)
+
+```
+$ hostname -i
+```
+
+ 
 
 
 
