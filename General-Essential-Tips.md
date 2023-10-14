@@ -84,8 +84,134 @@ OR (with luck)
 $ hostname -i
 ```
 
- 
+# Awk
+
+Show specific columns from a file with awk and add content
+
+```
+$ awk -F  ":" '{print "O usuario "  $1 "tem o diretorio " $6}' /etc/passwd 
+```
 
 
 
+# Using cut sed and awk
+
+```
+$ cat /proc/meminfo | grep -i memtotal | cut -d: -f 2 | sed 's/^ *//g' | cut -d " " -f 1 | awk '{print $0/1024" MB"}'
+3794.33 MB
+```
+
+
+# SED
+
+
+Given the file palavras
+
+
+```
+degutos@raspberrypi:~ $ cat palavras
+casa1	casa1	casa1	casa1
+casa2	casa2	casa2	casa1
+casa3	casa1	casa3	casa3
+casa4	casa4	casa4	casa4
+casa5	casa5	casa1	casa5
+```
+
+
+- Use SED to replace a word
+
+```
+degutos@raspberrypi:~ $ sed "s/casa1/casa001/g" palavras
+casa001	casa001	casa001	casa001
+casa2	casa2	casa2	casa001
+casa3	casa001	casa3	casa3
+casa4	casa4	casa4	casa4
+casa5	casa5	casa001	casa5
+```
+
+- use -i parameter to save the output to original file
+
+```
+$ sed -i "s/casa1/casa001/g" palavras
+```
+
+- replace the 3rd occurrence only
+
+```
+degutos@raspberrypi:~ $ sed "s/casa1/casa001/3" palavras
+casa1	casa1	casa001	casa1
+casa2	casa2	casa2	casa1
+casa3	casa1	casa3	casa3
+casa4	casa4	casa4	casa4
+casa5	casa5	casa1	casa5
+```
+
+- replace from the 3rd occurrence until the end 
+
+```
+degutos@raspberrypi:~ $ sed "s/casa1/casa001/3g" palavras
+casa1	casa1	casa001	casa001
+casa2	casa2	casa2	casa1
+casa3	casa1	casa3	casa3
+casa4	casa4	casa4	casa4
+casa5	casa5	casa1	casa5
+```
+
+
+- replace from 1st line and 3rd line 
+
+```
+degutos@raspberrypi:~ $ sed "1,3 s/casa1/casa001/g" palavras
+casa001	casa001	casa001	casa001
+casa2	casa2	casa2	casa001
+casa3	casa001	casa3	casa3
+casa4	casa4	casa4	casa4
+casa5	casa5	casa1	casa5
+```
+
+
+- replace on 1st line and 3rd line
+
+```
+degutos@raspberrypi:~ $ sed -e "1 s/casa1/casa001/g" -e "3 s/casa1/casa001/g" palavras
+casa001	casa001	casa001	casa001
+casa2	casa2	casa2	casa1
+casa3	casa001	casa3	casa3
+casa4	casa4	casa4	casa4
+casa5	casa5	casa1	casa5
+```
+
+
+
+- replace 2nd line the first caracter found and from the 3rd line replace all
+
+degutos@raspberrypi:~ $ sed -e "2 s/casa1/casa001/1g" -e "s/casa1/casa001/g" palavras
+casa001	casa001	casa001	casa001
+casa2	casa2	casa2	casa001
+casa3	casa001	casa3	casa3
+casa4	casa4	casa4	casa4
+casa5	casa5	casa001	casa5
+
+
+- replace if a line has no casa2
+
+```
+degutos@raspberrypi:~ $ sed "/casa2/! s/casa1/casa001/g" palavras
+casa001	casa001	casa001	casa001
+casa2	casa2	casa2	casa1
+casa3	casa001	casa3	casa3
+casa4	casa4	casa4	casa4
+casa5	casa5	casa001	casa5
+```
+
+
+- delete line if line starts with casa3
+
+```
+degutos@raspberrypi:~ $ sed "/^casa3/d" palavras
+casa1	casa1	casa1	casa1
+casa2	casa2	casa2	casa1
+casa4	casa4	casa4	casa4
+casa5	casa5	casa1	casa5
+```
 
