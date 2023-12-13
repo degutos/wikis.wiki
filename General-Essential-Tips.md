@@ -1,5 +1,68 @@
 # General Essential Tips 
 
+
+## ITERM 2 tips
+
+### say something
+
+Use say and blah blah blah to your terminal to say whatever you want
+
+```
+➜  ~ say You can say anything you want
+```
+
+### PBCOPY
+
+Use bpcopy to copy something to your clipboard 
+
+```
+➜  ~ ls -lh | pbcopy
+```
+
+the content of your command will be added to your clipboard
+
+### How to see any wifi password you have ever used
+
+this is cool when you want to share your wifi password with a friend
+
+```
+security find-generic-password -wa "deguto"
+```
+
+you can concatenate the above command with | pbcopy and copy your password to clipboard
+
+### caffeinate
+
+Use caffeinate on your terminal to hold your terminal up, your MacBook will not go into sleep mode 
+
+```
+$ caffeinate
+```
+
+### Few terminal application to show on screen
+
+```
+$ cmatrix 
+
+$ asciiquarium
+
+$ toilet something_you_want_to_print_on_screen
+```
+
+For all the above we can install with $ brew install toilet 
+
+### Opening a WebServer on your Macbook
+
+```
+$ python3 -m http.server
+```
+
+This will open a http server on your Macbook, if you want share a file on your Download folder just cd into folder and run the above command. From the browser anyone on your subnet will be able to browser files on your local directory
+
+
+
+
+
 ## fpaste
 
 - Copy some content from your Linux terminal and paste it into a the web for sharing purpose. This is a tool for fedora and centos family
@@ -23,6 +86,8 @@ The content will be available for 24 hours as default
 
 _Check for `$ man fpaste` for more options_
 
+
+we can use fbcopy also
 
 ***
 
