@@ -3,6 +3,9 @@
 
 ## ITERM 2 tips
 
+
+
+
 ### say something
 
 Use say and blah blah blah to your terminal to say whatever you want
