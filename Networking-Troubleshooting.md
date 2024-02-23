@@ -1349,3 +1349,317 @@ or
 -rw-r--r--. 1 root root   611 Feb 15 05:21 hardcopy.1
 -rw-------. 1 root root  1372 Jan  4 15:29 original-ks.cfg
 ```
+
+
+
+# How to troubleshoot Network issue with MariaDB
+
+## Scenario 
+
+- 02 Servers:
+- Mariadb-client -> app server
+- Mariadb-server -> IP: 10.0.1.105 ; User: remote ; Mysql Password: astrongpass
+  
+
+- Command to connect to MariaDB server from the client:
+
+```
+$ mysql -u remote -h 10.0.1.105 -pastrongpass
+```
+
+### Trying to connect to MariaDB server
+
+```
+[cloud_user@app ~]$ mysql -u remote -h 10.0.1.105 -pastrongpass
+ERROR 2002 (HY000): Can't connect to MySQL server on '10.0.1.105' (115)
+[cloud_user@app ~]$
+```
+
+- As we see we can't connect to MariaDB server with our credentials. So we are able to replicate the issue.
+- Lets check network communication with ping 
+
+
+```
+[cloud_user@app ~]$ ping -c3 10.0.1.105
+PING 10.0.1.105 (10.0.1.105) 56(84) bytes of data.
+64 bytes from 10.0.1.105: icmp_seq=1 ttl=64 time=0.362 ms
+64 bytes from 10.0.1.105: icmp_seq=2 ttl=64 time=0.329 ms
+64 bytes from 10.0.1.105: icmp_seq=3 ttl=64 time=0.315 ms
+
+--- 10.0.1.105 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2029ms
+rtt min/avg/max/mdev = 0.315/0.335/0.362/0.024 ms
+```
+
+- As we can see we are able to ping the MariaDB server from the client
+- Lets check if MariaDB is running on the server
+
+
+### Checking if MariaDB service is running on the server
+
+```
+[cloud_user@db ~]$ systemctl status mariadb
+● mariadb.service - MariaDB 10.3 database server
+   Loaded: loaded (/usr/lib/systemd/system/mariadb.service; enabled; vendor preset: >
+   Active: active (running) since Fri 2024-02-23 19:12:03 UTC; 10min ago
+     Docs: man:mysqld(8)
+           https://mariadb.com/kb/en/library/systemd/
+ Main PID: 7082 (mysqld)
+   Status: "Taking your SQL requests now..."
+    Tasks: 30 (limit: 10548)
+   Memory: 88.7M
+   CGroup: /system.slice/mariadb.service
+           └─7082 /usr/libexec/mysqld --basedir=/usr
+
+Feb 23 19:12:03 db mysql-prepare-db-dir[7015]: '/usr/bin/mysql_secure_installation'
+Feb 23 19:12:03 db mysql-prepare-db-dir[7015]: which will also give you the option o>
+Feb 23 19:12:03 db mysql-prepare-db-dir[7015]: databases and anonymous user created >
+Feb 23 19:12:03 db mysql-prepare-db-dir[7015]: strongly recommended for production s>
+Feb 23 19:12:03 db mysql-prepare-db-dir[7015]: See the MariaDB Knowledgebase at http>
+Feb 23 19:12:03 db mysql-prepare-db-dir[7015]: Please report any problems at http://>
+Feb 23 19:12:03 db mysql-prepare-db-dir[7015]: The latest information about MariaDB >
+Feb 23 19:12:03 db mysql-prepare-db-dir[7015]: Consider joining MariaDB's strong and>
+Feb 23 19:12:03 db mysql-prepare-db-dir[7015]: https://mariadb.org/get-involved/
+Feb 23 19:12:03 db systemd[1]: Started MariaDB 10.3 database server.
+```
+
+- As we see MariaDB service is running on the Server successfully.
+- Lets check if the MariaDB port is open on the server
+
+```
+[cloud_user@db ~]$ ss -tupan
+Netid  State   Recv-Q  Send-Q     Local Address:Port    Peer Address:Port   Process
+udp    UNCONN  0       0          192.168.122.1:53           0.0.0.0:*
+udp    UNCONN  0       0         0.0.0.0%virbr0:67           0.0.0.0:*
+udp    ESTAB   0       0        10.0.1.105%eth0:68          10.0.1.1:67
+udp    UNCONN  0       0                0.0.0.0:111          0.0.0.0:*
+udp    UNCONN  0       0                0.0.0.0:5353         0.0.0.0:*
+udp    UNCONN  0       0              127.0.0.1:323          0.0.0.0:*
+udp    UNCONN  0       0                0.0.0.0:35194        0.0.0.0:*
+udp    UNCONN  0       0                   [::]:111             [::]:*
+udp    UNCONN  0       0                   [::]:59515           [::]:*
+udp    UNCONN  0       0                   [::]:5353            [::]:*
+udp    UNCONN  0       0                  [::1]:323             [::]:*
+tcp    LISTEN  0       128              0.0.0.0:111          0.0.0.0:*
+tcp    LISTEN  0       32         192.168.122.1:53           0.0.0.0:*
+tcp    LISTEN  0       128              0.0.0.0:22           0.0.0.0:*
+tcp    ESTAB   0       0             10.0.1.105:22      78.19.34.159:61425
+tcp    LISTEN  0       80                     *:3306               *:*
+tcp    LISTEN  0       128                 [::]:111             [::]:*
+tcp    LISTEN  0       128                 [::]:22              [::]:*
+```
+
+- As we see we have the `port 3306` open on the server 
+
+
+### Trying to use NC command to reach the server on port 3306 from the client
+
+
+```
+[cloud_user@app ~]$ nc 10.0.1.105 3306
+Ncat: No route to host.
+```
+
+- As we see from the client we can not reach the server on port 3306, something is definetly blocking us.
+- Lets stop the MariaDB service and open NC in the same port. Lets see is something in MariaDB service is preventing us to access it.
+
+
+```
+[cloud_user@db ~]$ sudo systemctl stop mariadb
+
+
+[cloud_user@db ~]$ sudo systemctl status mariadb
+● mariadb.service - MariaDB 10.3 database server
+   Loaded: loaded (/usr/lib/systemd/system/mariadb.service; enabled; vendor preset: >
+   Active: inactive (dead) since Fri 2024-02-23 19:31:13 UTC; 14s ago
+     Docs: man:mysqld(8)
+           https://mariadb.com/kb/en/library/systemd/
+  Process: 7082 ExecStart=/usr/libexec/mysqld --basedir=/usr $MYSQLD_OPTS $_WSREP_NE>
+ Main PID: 7082 (code=exited, status=0/SUCCESS)
+   Status: "MariaDB server is down"
+
+Feb 23 19:12:03 db mysql-prepare-db-dir[7015]: strongly recommended for production s>
+Feb 23 19:12:03 db mysql-prepare-db-dir[7015]: See the MariaDB Knowledgebase at http>
+Feb 23 19:12:03 db mysql-prepare-db-dir[7015]: Please report any problems at http://>
+Feb 23 19:12:03 db mysql-prepare-db-dir[7015]: The latest information about MariaDB >
+Feb 23 19:12:03 db mysql-prepare-db-dir[7015]: Consider joining MariaDB's strong and>
+Feb 23 19:12:03 db mysql-prepare-db-dir[7015]: https://mariadb.org/get-involved/
+Feb 23 19:12:03 db systemd[1]: Started MariaDB 10.3 database server.
+Feb 23 19:31:12 db systemd[1]: Stopping MariaDB 10.3 database server...
+Feb 23 19:31:13 db systemd[1]: mariadb.service: Succeeded.
+Feb 23 19:31:13 db systemd[1]: Stopped MariaDB 10.3 database server.
+```
+
+#### Use NC as a server and listen on port 3306
+
+```
+[cloud_user@db ~]$ nc -l 3306
+
+```
+- Lets leave this command running on the server while we use NC from the client to try to reach this same port 3306 since NC is listening on port 3306.
+
+
+#### Use NC as a client to reach the server on port 3306
+
+```
+[cloud_user@app ~]$ nc 10.0.1.105 3306
+Ncat: No route to host.
+```
+
+- As we see NC is listening on server on port 3306 but from the client we can not reach the server
+
+
+#### Starting again the MariaDB service on Server 
+
+```
+[cloud_user@db ~]$ sudo systemctl enable --now mariadb
+[cloud_user@db ~]$
+
+[cloud_user@db ~]$ systemctl status mariadb
+● mariadb.service - MariaDB 10.3 database server
+   Loaded: loaded (/usr/lib/systemd/system/mariadb.service; enabled; vendor preset: >
+   Active: active (running) since Fri 2024-02-23 19:36:08 UTC; 28s ago
+     Docs: man:mysqld(8)
+           https://mariadb.com/kb/en/library/systemd/
+ Main PID: 7903 (mysqld)
+   Status: "Taking your SQL requests now..."
+    Tasks: 30 (limit: 10548)
+   Memory: 71.9M
+   CGroup: /system.slice/mariadb.service
+           └─7903 /usr/libexec/mysqld --basedir=/usr
+
+Feb 23 19:36:08 db systemd[1]: Starting MariaDB 10.3 database server...
+Feb 23 19:36:08 db mysql-prepare-db-dir[7864]: Database MariaDB is probably initiali>
+Feb 23 19:36:08 db mysql-prepare-db-dir[7864]: If this is not the case, make sure th>
+Feb 23 19:36:08 db systemd[1]: Started MariaDB 10.3 database server.
+```
+
+
+### Checking firewall on the server
+
+```
+[cloud_user@db ~]$ sudo firewall-cmd --list-all
+public (active)
+  target: default
+  icmp-block-inversion: no
+  interfaces: eth0
+  sources:
+  services: cockpit dhcpv6-client ssh
+  ports:
+  protocols:
+  forward: no
+  masquerade: no
+  forward-ports:
+  source-ports:
+  icmp-blocks:
+  rich rules:
+```
+
+- As we see we don't have MariaDB in `services` this might be preventing access. Lets open the firewall
+
+#### Opening the firewall
+
+```
+[cloud_user@db ~]$ sudo firewall-cmd --permanent --zone=public --add-service=mysql
+success
+
+
+[cloud_user@db ~]$ sudo firewall-cmd --reload
+success
+
+
+[cloud_user@db ~]$ sudo firewall-cmd --list-all
+public (active)
+  target: default
+  icmp-block-inversion: no
+  interfaces: eth0
+  sources:
+  services: cockpit dhcpv6-client mysql ssh
+  ports:
+  protocols:
+  forward: no
+  masquerade: no
+  forward-ports:
+  source-ports:
+  icmp-blocks:
+  rich rules:
+```
+
+- As we see now we have mysql added to services. Lets test again
+
+
+### Connecting to Mysql after firewall change
+
+```
+[cloud_user@app ~]$ mysql -u remote -h 10.0.1.105 -pastrongpass
+Welcome to the MariaDB monitor.  Commands end with ; or \g.
+Your MariaDB connection id is 8
+Server version: 10.3.39-MariaDB MariaDB Server
+
+Copyright (c) 2000, 2018, Oracle, MariaDB Corporation Ab and others.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+MariaDB [(none)]>
+```
+
+#### Creating a new database and testing
+
+```
+MariaDB [(none)]> show databases;
++--------------------+
+| Database           |
++--------------------+
+| information_schema |
+| mysql              |
+| performance_schema |
++--------------------+
+3 rows in set (0.002 sec)
+```
+
+```
+MariaDB [(none)]> create database test;
+Query OK, 1 row affected (0.001 sec)
+
+
+MariaDB [(none)]> show databases;
++--------------------+
+| Database           |
++--------------------+
+| information_schema |
+| mysql              |
+| performance_schema |
+| test               |
++--------------------+
+4 rows in set (0.001 sec)
+```
+
+
+- From the server lets see the new database created test:
+  
+
+```
+[root@db ~]# mysql
+Welcome to the MariaDB monitor.  Commands end with ; or \g.
+Your MariaDB connection id is 17
+Server version: 10.3.39-MariaDB MariaDB Server
+
+Copyright (c) 2000, 2018, Oracle, MariaDB Corporation Ab and others.
+
+Type 'help;' or '\h' for help. Type '\c' to clear the current input statement.
+
+MariaDB [(none)]> show databases;
++--------------------+
+| Database           |
++--------------------+
+| information_schema |
+| mysql              |
+| performance_schema |
+| test               |
++--------------------+
+4 rows in set (0.000 sec)
+
+```
+
+
+
