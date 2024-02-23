@@ -1662,4 +1662,425 @@ MariaDB [(none)]> show databases;
 ```
 
 
+# Managing Basic Networking on RHEL 8
+
+
+## Checking network devices status
+
+```
+cloud_user@server1: ~ $ nmcli device status
+DEVICE  TYPE      STATE                   CONNECTION
+eth0    ethernet  connected               System eth0
+virbr0  bridge    connected (externally)  virbr0
+eth1    ethernet  disconnected            --
+lo      loopback  unmanaged               --
+```
+
+- As we see we have one eth1 ethernet disconnected.
+- We can also see that the interface is UP but there is not IP Address:
+
+```
+cloud_user@server1: ~ $ ip a
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host
+       valid_lft forever preferred_lft forever
+2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 9001 qdisc mq state UP group default qlen 1000
+    link/ether 0e:8f:47:16:f7:f9 brd ff:ff:ff:ff:ff:ff
+    inet 10.0.1.96/24 brd 10.0.1.255 scope global dynamic noprefixroute eth0
+       valid_lft 3209sec preferred_lft 3209sec
+    inet6 fe80::c8f:47ff:fe16:f7f9/64 scope link
+       valid_lft forever preferred_lft forever
+3: eth1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
+    link/ether 0e:ec:1d:dd:07:63 brd ff:ff:ff:ff:ff:ff
+4: virbr0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc noqueue state DOWN group default qlen 1000
+    link/ether 52:54:00:c4:a9:fd brd ff:ff:ff:ff:ff:ff
+    inet 192.168.122.1/24 brd 192.168.122.255 scope global virbr0
+       valid_lft forever preferred_lft forever
+```
+
+
+- Lets show only information regarding to eth1
+
+```
+cloud_user@server1: ~ $ ip a show eth1
+3: eth1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
+    link/ether 0e:ec:1d:dd:07:63 brd ff:ff:ff:ff:ff:ff
+```
+
+## Checking network configuration file
+
+```
+cloud_user@server1: ~ $ cd /etc/sysconfig/network-scripts/
+cloud_user@server1: network-scripts $
+
+cloud_user@server1: network-scripts $ ls ifcfg-eth*
+ifcfg-eth0
+```
+
+- As we see we have only ifcfg-eth0 but not ifcfg-eth1, we will need to create this file manually
+
+```
+cloud_user@server1: network-scripts $ sudo cp ifcfg-eth0 ifcfg-eth1
+[sudo] password for cloud_user:
+cloud_user@server1: network-scripts $
+```
+
+```
+cloud_user@server1: network-scripts $ ls ifcfg-eth*
+ifcfg-eth0  ifcfg-eth1
+```
+
+### Lets open two files with vim at once separated in two different window
+
+```
+cloud_user@server1: network-scripts $ sudo vim -O ifcfg-eth0 ifcfg-eth1
+```
+
+INTERESTING:
+- We can use vim -O to open two different files in two window. To alternate window we can use Ctrl + w. Some systems this cmd might close your window or not work, in my case I use iTerm2 and I need to click Ctrl + w twice.
+
+- VIM trick:
+  - To delete everything on a file we can gg to go to begining of the file. Type dG, this will delete all content 
+- Lets create the content of ifcfg-eth1 file:
+
+```
+BOOTPROTO=static
+DEVICE=eth1
+HWADDR=0e:ec:1d:dd:07:63
+ONBOOT=yes
+TYPE=Ethernet
+STARTMODE=auto
+IPADDR=10.0.1.21
+NETMASK=255.255.255.0
+```
+
+- To get the MacAddress while we are in VIM we can use the below command 
+
+```
+:!ip a s eth1
+```
+
+- Then we can copy `0e:ec:1d:dd:07:63 ` and enter afterwards we will get back to vim to paste the content 
+
+- Lets now confirm we still don't have the IPs or device is still disconnected
+
+```
+loud_user@server1: network-scripts $ nmcli device status
+DEVICE  TYPE      STATE                   CONNECTION
+eth0    ethernet  connected               System eth0
+virbr0  bridge    connected (externally)  virbr0
+eth1    ethernet  disconnected            --
+lo      loopback  unmanaged               --
+
+
+cloud_user@server1: network-scripts $ ip a s eth1
+3: eth1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
+    link/ether 02:3c:75:6b:5d:a1 brd ff:ff:ff:ff:ff:ff
+```
+
+
+- lets now put the new interface up
+
+```
+cloud_user@server1: network-scripts $ sudo ifup eth1
+[sudo] password for cloud_user:
+WARN      : [ifup] You are using 'ifup' script provided by 'network-scripts', which are now deprecated.
+WARN      : [ifup] 'network-scripts' will be removed in one of the next major releases of RHEL.
+WARN      : [ifup] It is advised to switch to 'NetworkManager' instead - it provides 'ifup/ifdown' scripts as well.
+```
+
+```
+cloud_user@server1: network-scripts $ nmcli device status
+DEVICE  TYPE      STATE                   CONNECTION
+eth0    ethernet  connected               System eth0
+eth1    ethernet  connected               System eth1
+virbr0  bridge    connected (externally)  virbr0
+lo      loopback  unmanaged               --
+```
+
+- As we see we have now eth1 connected
+
+```
+cloud_user@server1: network-scripts $ ip a show eth1
+3: eth1: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc mq state UP group default qlen 1000
+    link/ether 0e:ec:1d:dd:07:63 brd ff:ff:ff:ff:ff:ff
+    inet 10.0.1.21/24 brd 10.0.1.255 scope global noprefixroute eth1
+       valid_lft forever preferred_lft forever
+    inet6 fe80::cec:1dff:fedd:763/64 scope link
+       valid_lft forever preferred_lft forever
+```
+
+#### Lets check the IP Address of two devices at once
+
+
+- There is a little trick here in order to run two commands and send pipe both to grep cmd 
+
+```
+$ { ip a s eth0 ; ip a s eth1 ; } | grep inet\
+    inet 10.0.1.96/24 brd 10.0.1.255 scope global dynamic noprefixroute eth0
+    inet 10.0.1.21/24 brd 10.0.1.255 scope global noprefixroute eth1
+```
+
+Note: After the `inet\ ` we need to type a space
+
+- With the above command and trick we can run two cmds and only one grep 
+  
+```
+cloud_user@server1: network-scripts $ { ip a s eth0 ; ip a s eth1 ; } | grep inet\
+    inet 10.0.1.96/24 brd 10.0.1.255 scope global dynamic noprefixroute eth0
+    inet 10.0.1.21/24 brd 10.0.1.255 scope global noprefixroute eth1
+```
+
+#### Pinging one interface with another one
+
+- We can use ping -I to specify which interface we want to use:
+
+```
+cloud_user@server1: network-scripts $ ping -c 3 -I 10.0.1.96 10.0.1.21
+PING 10.0.1.21 (10.0.1.21) from 10.0.1.96 : 56(84) bytes of data.
+64 bytes from 10.0.1.21: icmp_seq=1 ttl=64 time=0.055 ms
+64 bytes from 10.0.1.21: icmp_seq=2 ttl=64 time=0.048 ms
+64 bytes from 10.0.1.21: icmp_seq=3 ttl=64 time=0.048 ms
+
+--- 10.0.1.21 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2051ms
+rtt min/avg/max/mdev = 0.048/0.050/0.055/0.006 ms
+
+
+cloud_user@server1: network-scripts $ ping -c 3 -I 10.0.1.21 10.0.1.96
+PING 10.0.1.96 (10.0.1.96) from 10.0.1.21 : 56(84) bytes of data.
+64 bytes from 10.0.1.96: icmp_seq=1 ttl=64 time=0.044 ms
+64 bytes from 10.0.1.96: icmp_seq=2 ttl=64 time=0.047 ms
+64 bytes from 10.0.1.96: icmp_seq=3 ttl=64 time=0.049 ms
+
+--- 10.0.1.96 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2067ms
+rtt min/avg/max/mdev = 0.044/0.046/0.049/0.008 ms
+```
+
+
+#### Lets show again the IPv4 and IPv6 in one command
+
+```
+cloud_user@server1: network-scripts $ { ip a s eth0 ; ip a s eth1 ; } | grep 'inet\|inet6'
+    inet 10.0.1.158/24 brd 10.0.1.255 scope global dynamic noprefixroute eth0
+    inet6 fe80::1c:f1ff:fe2c:3137/64 scope link
+    inet 10.0.1.21/24 brd 10.0.1.255 scope global noprefixroute eth1
+    inet6 fe80::3c:75ff:fe6b:5da1/64 scope link
+```
+
+- Nice command above ^^^^ 
+
+
+
+
+## Configure hostname
+
+```
+loud_user@server1: ~ $ sudo yum whatprovides dig
+Last metadata expiration check: 0:01:17 ago on Fri 23 Feb 2024 21:15:56 UTC.
+bind-utils-32:9.11.4-16.P2.el8.x86_64 : Utilities for querying DNS name servers
+Repo        : rhel-8-appstream-rhui-rpms
+Matched from:
+Filename    : /usr/bin/dig
+
+bind-utils-32:9.11.4-17.P2.el8_0.x86_64 : Utilities for querying DNS name servers
+Repo        : rhel-8-appstream-rhui-rpms
+Matched from:
+Filename    : /usr/bin/dig
+
+bind-utils-32:9.11.4-17.P2.el8_0.1.x86_64 : Utilities for querying DNS name servers
+Repo        : rhel-8-appstream-rhui-rpms
+Matched from:
+Filename    : /usr/bin/dig
+
+bind-utils-32:9.11.4-26.P2.el8.x86_64 : Utilities for querying DNS name servers
+Repo        : rhel-8-appstream-rhui-rpms
+Matched from:
+Filename    : /usr/bin/dig
+...
+```
+
+### Installing bind-utils and debuging some hostname
+
+```
+cloud_user@server1: ~ $ sudo yum install -y bind-utils
+```
+
+- Lets ping some name
+
+```
+cloud_user@server1: ~ $ ping linux.com
+PING linux.com (10.20.30.40) 56(84) bytes of data.
+^C
+--- linux.com ping statistics ---
+6 packets transmitted, 0 received, 100% packet loss, time 5105ms
+```
+- As we see we were not able to ping, icmp might be blocked although we are interested in that IP which seems really odd 10.20.30.40
+- lets check our resolv.conf file 
+
+
+```
+cloud_user@server1: ~ $ cat /etc/resolv.conf
+# Generated by NetworkManager
+search ec2.internal
+nameserver 10.0.0.2
+```
+
+```
+cloud_user@server1: ~ $ dig @10.0.0.2 linux.com
+
+; <<>> DiG 9.11.36-RedHat-9.11.36-11.el8_9 <<>> @10.0.0.2 linux.com
+; (1 server found)
+;; global options: +cmd
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 19880
+;; flags: qr rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 4096
+;; QUESTION SECTION:
+;linux.com.			IN	A
+
+;; ANSWER SECTION:
+linux.com.		300	IN	A	23.185.0.3
+
+;; Query time: 21 msec
+;; SERVER: 10.0.0.2#53(10.0.0.2)
+;; WHEN: Fri Feb 23 21:23:15 UTC 2024
+;; MSG SIZE  rcvd: 54
+
+```
+
+- As we see above the name for linux.com is 23.185.0.3 and this is not the ip we are ping above, something is not right in /etc/hosts 
+
+```
+cloud_user@server1: ~ $ cat /etc/hosts
+127.0.0.1   localhost localhost.localdomain localhost4 localhost4.localdomain4
+::1         localhost localhost.localdomain localhost6 localhost6.localdomain6
+
+# Cloud Server Hostname mapping
+172.31.99.37 seang4c.mylabserver.com
+172.31.121.243   michaelbunch11c.mylabserver.com
+10.20.30.40 linux.com
+```
+
+- As we see the file /etc/hosts is mentioning linux.com is 10.20.30.40 and we need to remove that line
+- After removing that line from the file we get the right IP address:
+
+```
+cloud_user@server1: ~ $ ping linux.com
+PING linux.com (23.185.0.3) 56(84) bytes of data.
+^C
+--- linux.com ping statistics ---
+4 packets transmitted, 0 received, 100% packet loss, time 3071ms
+```
+
+
+
+### Configure Network service to start automatically at the boot
+
+```
+cloud_user@server1: ~ $ nmcli device status
+DEVICE  TYPE      STATE                   CONNECTION
+eth0    ethernet  connected               System eth0
+eth1    ethernet  connected               System eth1
+virbr0  bridge    connected (externally)  virbr0
+lo      loopback  unmanaged               --
+```
+
+```
+cloud_user@server1: ~ $ nmcli connection show
+NAME         UUID                                  TYPE      DEVICE
+System eth0  5fb06bd0-0bb0-7ffb-45f1-d6edd65f3e03  ethernet  eth0
+System eth1  9c92fad9-6ecb-3e6c-eb4d-8a47c6f50c04  ethernet  eth1
+virbr0       8357f168-c99d-4ea3-8136-6747ddbfa8a5  bridge    virbr0
+ens3         296aba3f-8bdd-4750-adaa-3ec9aefc4325  ethernet  --
+```
+
+
+```
+cloud_user@server1: ~ $ sudo systemctl status NetworkManager
+[sudo] password for cloud_user:
+● NetworkManager.service - Network Manager
+   Loaded: loaded (/usr/lib/systemd/system/NetworkManager.service; enabled; vendor preset: enabled)
+   Active: active (running) since Fri 2024-02-23 20:56:39 UTC; 35min ago
+     Docs: man:NetworkManager(8)
+  Process: 2347 ExecReload=/usr/bin/busctl call org.freedesktop.NetworkManager /org/freedesktop/NetworkManager org.freedesktop.NetworkManager Reload u 0 (code=exited, stat>
+ Main PID: 1008 (NetworkManager)
+    Tasks: 3 (limit: 23384)
+   Memory: 7.3M
+   CGroup: /system.slice/NetworkManager.service
+           └─1008 /usr/sbin/NetworkManager --no-daemon
+
+Feb 23 21:09:56 server1 NetworkManager[1008]: <info>  [1708722596.1990] policy: auto-activating connection 'System eth1' (9c92fad9-6ecb-3e6c-eb4d-8a47c6f50c04)
+Feb 23 21:09:56 server1 NetworkManager[1008]: <info>  [1708722596.1995] device (eth1): Activation: starting connection 'System eth1' (9c92fad9-6ecb-3e6c-eb4d-8a47c6f50c04)
+Feb 23 21:09:56 server1 NetworkManager[1008]: <info>  [1708722596.1995] device (eth1): state change: disconnected -> prepare (reason 'none', sys-iface-state: 'managed')
+Feb 23 21:09:56 server1 NetworkManager[1008]: <info>  [1708722596.1997] device (eth1): state change: prepare -> config (reason 'none', sys-iface-state: 'managed')
+Feb 23 21:09:56 server1 NetworkManager[1008]: <info>  [1708722596.2004] device (eth1): state change: config -> ip-config (reason 'none', sys-iface-state: 'managed')
+Feb 23 21:09:56 server1 NetworkManager[1008]: <info>  [1708722596.2012] device (eth1): state change: ip-config -> ip-check (reason 'none', sys-iface-state: 'managed')
+Feb 23 21:09:56 server1 NetworkManager[1008]: <info>  [1708722596.2271] device (eth1): state change: ip-check -> secondaries (reason 'none', sys-iface-state: 'managed')
+Feb 23 21:09:56 server1 NetworkManager[1008]: <info>  [1708722596.2274] device (eth1): state change: secondaries -> activated (reason 'none', sys-iface-state: 'managed')
+Feb 23 21:09:56 server1 NetworkManager[1008]: <info>  [1708722596.2278] device (eth1): Activation: successful, device activated.
+Feb 23 21:26:39 server1 NetworkManager[1008]: <info>  [1708723599.9653] dhcp4 (eth0): state changed new lease, address=10.0.1.158
+```
+
+
+```
+cloud_user@server1: ~ $ sudo journalctl -u NetworkManager
+-- Logs begin at Fri 2024-02-23 20:54:33 UTC, end at Fri 2024-02-23 21:33:07 UTC. --
+Feb 23 20:56:38 ip-10-0-1-158.ec2.internal systemd[1]: Starting Network Manager...
+Feb 23 20:56:39 ip-10-0-1-158.ec2.internal NetworkManager[1008]: <info>  [1708721799.3813] NetworkManager (version 1.40.0-5.el8_7) is starting... (boot:796410f5-612c-4059->
+Feb 23 20:56:39 ip-10-0-1-158.ec2.internal NetworkManager[1008]: <info>  [1708721799.3817] Read config: /etc/NetworkManager/NetworkManager.conf
+Feb 23 20:56:39 ip-10-0-1-158.ec2.internal systemd[1]: Started Network Manager.
+Feb 23 20:56:39 ip-10-0-1-158.ec2.internal NetworkManager[1008]: <info>  [1708721799.3903] bus-manager: acquired D-Bus service "org.freedesktop.NetworkManager"
+Feb 23 20:56:39 ip-10-0-1-158.ec2.internal NetworkManager[1008]: <info>  [1708721799.4620] manager[0x5556e27a2090]: monitoring kernel firmware directory '/lib/firmware'.
+Feb 23 20:56:39 ip-10-0-1-158.ec2.internal NetworkManager[1008]: <info>  [1708721799.4650] hostname: hostname: using hostnamed
+Feb 23 20:56:39 ip-10-0-1-158.ec2.internal NetworkManager[1008]: <info>  [1708721799.4651] hostname: static hostname changed from (none) to "ip-10-0-1-158.ec2.internal"
+Feb 23 20:56:39 ip-10-0-1-158.ec2.internal NetworkManager[1008]: <info>  [1708721799.4654] dns-mgr: init: dns=default,systemd-resolved rc-manager=symlink
+Feb 23 20:56:39 ip-10-0-1-158.ec2.internal NetworkManager[1008]: <info>  [1708721799.6221] Loaded device plugin: NMAtmManager (/usr/lib64/NetworkManager/1.40.0-5.el8_7/lib>
+Feb 23 20:56:39 ip-10-0-1-158.ec2.internal NetworkManager[1008]: <info>  [1708721799.6257] Loaded device plugin: NMTeamFactory (/usr/lib64/NetworkManager/1.40.0-5.el8_7/li>
+Feb 23 20:56:39 ip-10-0-1-158.ec2.internal NetworkManager[1008]: <info>  [1708721799.7373] Loaded device plugin: NMWifiFactory (/usr/lib64/NetworkManager/1.40.0-5.el8_7/li>
+Feb 23 20:56:39 ip-10-0-1-158.ec2.internal NetworkManager[1008]: <info>  [1708721799.7374] manager: rfkill: Wi-Fi enabled by radio killswitch; enabled by state file
+```
+
+
+```
+cloud_user@server1: ~ $ grep ONBOOT /etc/sysconfig/network-scripts/ifcfg-eth*
+/etc/sysconfig/network-scripts/ifcfg-eth0:ONBOOT=yes
+/etc/sysconfig/network-scripts/ifcfg-eth1:ONBOOT=yes
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
