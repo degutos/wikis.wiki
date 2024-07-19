@@ -283,3 +283,12 @@ casa4	casa4	casa4	casa4
 casa5	casa5	casa1	casa5
 ```
 
+### BASH
+
+CTRL+W - Delete word to the left
+Option+Backspace - Delete word to the left until the next point 
+CTRL+A - Cursor to initial line
+CTRL+E - End of the line
+CTRL+K - Delete till the end
+CTRL+U - Delete till the beginning 
+
