@@ -170,6 +170,97 @@ $ cat /proc/meminfo | grep -i memtotal | cut -d: -f 2 | sed 's/^ *//g' | cut -d 
 ```
 
 
+# AWK SORT and CUT
+
+Lets consider the following original text file
+
+```
+➜  /tmp cat file.txt
+hello my name is John:  4
+hello my name is Joi: 45
+hello my name is Loi:  23
+hello my name is Jordan: 476
+hello my name is Manu: 98
+```
+
+We want to order this by number from higher to smaller 
+
+### awk to print entire file (like cat command does) we use variable print $0
+
+```
+➜  /tmp awk {'print $0'} file.txt
+hello my name is John:  4
+hello my name is Joi: 45
+hello my name is Loi:  23
+hello my name is Jordan: 476
+hello my name is Manu: 98
+```
+
+### awk to print last column only we use $NF
+
+```
+➜  /tmp awk {'print $NF'} file.txt
+4
+45
+23
+476
+98
+```
+
+### awk to print both together
+
+``➜  /tmp awk {'print $NF,$0'} file.txt
+4 hello my name is John:  4
+45 hello my name is Joi: 45
+23 hello my name is Loi:  23
+476 hello my name is Jordan: 476
+98 hello my name is Manu: 98
+```
+
+With this we repeat the numbers first and then we print all the content line again with $0
+
+### SORT 
+
+sort -n will order numbers and not letters
+sort -r will sort reverse order from higher to smaller
+
+```
+➜  /tmp awk {'print $NF,$0'} file.txt | sort -nr
+476 hello my name is Jordan: 476
+98 hello my name is Manu: 98
+45 hello my name is Joi: 45
+23 hello my name is Loi:  23
+4 hello my name is John:  4
+```
+
+Now we have numbers in order by higher first, but we sill have the number printed twice, we will need fix this
+
+### CUT
+
+```
+$ cut -d ' ' specify the delimiter for cut, in this case we consider as a space
+$ cut -f 2 specify to get the second column 
+$ cut -f 2-7 specify to get from the second column to the 7th column 
+$ cut -f 2- specify to get from the second column until the end (last column).
+```
+
+### All commands together 
+
+```
+➜  /tmp awk {'print $NF,$0'} file.txt| sort -nr | cut -d ' ' -f 2-
+hello my name is Jordan: 476
+hello my name is Manu: 98
+hello my name is Joi: 45
+hello my name is Loi:  23
+hello my name is John:  4
+```
+
+
+
+
+
+
+
 # SED
 
 
