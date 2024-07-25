@@ -168,7 +168,7 @@ $ awk -F  ":" '{print "O usuario "  $1 "tem o diretorio " $6}' /etc/passwd
 $ cat /proc/meminfo | grep -i memtotal | cut -d: -f 2 | sed 's/^ *//g' | cut -d " " -f 1 | awk '{print $0/1024" MB"}'
 3794.33 MB
 ```
-
+---
 
 # AWK SORT and CUT
 
@@ -258,7 +258,7 @@ hello my name is John:  4
 
 
 
-
+---
 
 
 # SED
